@@ -1,14 +1,16 @@
 {
   "brand_title": "每日新知",
-  "brand_subtitle": "本地知识库 · 全网热讯 · 个人内参",
+  "brand_subtitle": "本地知识库 · GitHub · 全网热讯 · 个人内参",
   "masthead_kicker": "个人 AI 与行业实操内参",
   "schedule_time": "11:00",
   "lookback_hours": 32,
   "max_total_items": 30,
+  "obsidian_inbox_file": "~/Documents/MyObsidianVault/每日新知选题池.md",
   "obsidian_vaults": [
     {
       "enabled": false,
       "name": "行业精选库",
+      "id_prefix": "obs",
       "path": "~/Documents/MyObsidianVault",
       "daily_log_subdir": "",
       "notes_subdir": "",
@@ -27,9 +29,21 @@
   "ima": {
     "enabled": false,
     "knowledge_base_name": "我的个人知识库",
+    "id_prefix": "ima",
     "root_only": true,
     "max_items": 15,
     "api_module_path": ""
+  },
+  "github_trending": {
+    "enabled": true,
+    "group_name": "GitHub开源",
+    "queries": [
+      "mcp-server OR agent-skills OR claude-code OR codex",
+      "ai-agent OR llm-workflow OR obsidian-plugin"
+    ],
+    "min_stars": 25,
+    "created_within_days": 14,
+    "limit": 6
   },
   "enable_hacker_news": true,
   "rss_sources": [

@@ -16,12 +16,16 @@ const I18N = {
     allSelected: '今日全部精选',
     tierSMust: 'S 级强相关必看',
     savedInIssue: '★ 本期收藏',
+    topicInIssue: '✦ 本期选题池',
+    weeklyNav: '📊 近7日盘点',
     archiveLabel: '往期归档',
     archiveEmpty: '暂无归档记录',
     channelStatus: '信源通道状态',
     autoPublishAt: (t) => `每天 ${t} 自动出刊`,
+    settingsBtn: '⚙ 偏好设置',
+    settingsFullBtn: '⚙ 偏好与信源设置',
     railBtn: '☰ 往期',
-    topNotice: '点任意标题在右侧直接展开正文 · 顶栏可一键切换简/繁/日/韩四语阅读。',
+    topNotice: '点标题右侧直读（含 GitHub README）· 支持存选题回流 Obsidian 与四语切换。',
     themeLight: '☀ 暖纸',
     themeDark: '☾ 深色',
     regenBusy: '↻ 扫描中…',
@@ -35,7 +39,10 @@ const I18N = {
     tabTierS: (n) => `S级 (${n})`,
     tabUnread: (n) => `未读 (${n})`,
     allTracks: '全部方向',
-    searchPlaceholder: '搜标题、摘要、与我何干…',
+    searchPlaceholder: '搜标题、摘要、关键词…',
+    globalSearchBtn: '跨期全搜',
+    globalSearchBanner: (q, n) => `跨期全搜「${q}」：共命中 ${n} 条往期信号`,
+    exitGlobalSearch: '返回本期',
     viewRanked: '相关度榜',
     viewGrouped: '按板块',
     sectionCount: (n) => `${n} 篇`,
@@ -44,6 +51,18 @@ const I18N = {
     minutes: (m) => `${m} 分钟`,
     savedBtn: '★ 已藏',
     saveBtn: '☆ 收藏',
+    topicSavedBtn: '✦ 已入池',
+    topicBtn: '✦ 存选题',
+    angles: ['公众号长文', '生财实战帖', '视频号口播', 'Skill 灵感', '企业陪跑案例'],
+    angleLabel: '切入角度：',
+    notePlaceholder: '写一句切入想法或实测切口（留空也可直接存入 Obsidian）…',
+    saveToObsBtn: '✦ 存入 Obsidian',
+    saveAndOpenBtn: '存入并打开',
+    cancelBtn: '取消',
+    savedTopicPrefix: '✦ 已入选题池',
+    openInboxBtn: '◈ 打开选题池',
+    dismissBtn: '✕ 少推此类',
+    undoBtn: '撤销',
     attachBtn: '+ 对话',
     attachTitle: '作为上下文附入当前对话',
     whyLabel: '与我何干',
@@ -73,21 +92,51 @@ const I18N = {
     authorLabel: '作者 / 来源：',
     pubLabel: '发布：',
     tocLabel: '章节速跳：',
+    weeklyKicker: (n, r) => `近 ${n} 期高优内参复盘 · ${r}`,
+    weeklyTitle: '近 7 日核心信号与选题盘点',
+    backTodayBtn: '← 返回今日刊次',
+    copyWeeklyBtn: '📋 复制周报 Markdown',
+    exportWeeklyBtn: '◈ 归档周报至 Obsidian',
+    kpiTotal: '累计精选信号',
+    kpiTotalSub: (n) => `覆盖最近 ${n} 期`,
+    kpiTierS: 'S 级强相关必看',
+    kpiTierSSub: '高优先级实操信号',
+    kpiTopics: '✦ 已入选题池',
+    kpiTopicsSub: (n) => `另已收藏 ★ ${n} 篇`,
+    kpiRead: '累计已精读',
+    kpiReadSub: (m) => `总库容量约 ${m} 分钟`,
+    trackDistTitle: '各业务方向信号热度',
+    fbInsightTitle: '偏好自学习洞察',
+    fbPosLabel: '常收藏 / 存选题热词：',
+    fbNegLabel: '已降权 / 折叠特征：',
+    fbEmpty: '日常点击「★ 收藏」「✦ 存选题」或「✕ 少推此类」后，系统会自动学习你的偏好权重。',
+    applyLearnedBtn: '⚡ 一键写回偏好权重',
+    weeklyTopHeading: '近期选题池、收藏与 S 级高分榜',
     toastRegenStart: '正在重新扫描信源并计算相关度…',
     toastRegenDone: (n) => `已刷新本期（共 ${n} 条精选信号）`,
     toastAttached: '已附入当前对话输入框上方',
     toastLangSwitched: (label) => `已切换为 ${label}`,
+    toastTopicSaved: (f) => `已存入 Obsidian「${f}」`,
+    toastDismissed: '已折叠该条，后续将调低同类权重',
+    toastUndoDone: '已恢复该条目并撤销降权',
+    toastWeeklyCopied: '周报 Markdown 已复制到剪贴板',
+    toastWeeklyExported: '周报已归档至本地 Obsidian 目录',
+    toastProfileSaved: '偏好配置已保存生效',
   },
   'zh-TW': {
     allSelected: '今日全部精選',
     tierSMust: 'S 級強相關必看',
     savedInIssue: '★ 本期收藏',
+    topicInIssue: '✦ 本期選題池',
+    weeklyNav: '📊 近7日盤點',
     archiveLabel: '往期歸檔',
     archiveEmpty: '暫無歸檔記錄',
     channelStatus: '信源通道狀態',
     autoPublishAt: (t) => `每天 ${t} 自動出刊`,
+    settingsBtn: '⚙ 偏好設定',
+    settingsFullBtn: '⚙ 偏好與信源設定',
     railBtn: '☰ 往期',
-    topNotice: '點任意標題在右側直接展開正文 · 頂欄可一鍵切換簡/繁/日/韓四語閱讀。',
+    topNotice: '點標題右側直讀（含 GitHub README）· 支援存選題回流 Obsidian 與四語切換。',
     themeLight: '☀ 暖紙',
     themeDark: '☾ 深色',
     regenBusy: '↻ 掃描中…',
@@ -101,7 +150,10 @@ const I18N = {
     tabTierS: (n) => `S級 (${n})`,
     tabUnread: (n) => `未讀 (${n})`,
     allTracks: '全部方向',
-    searchPlaceholder: '搜標題、摘要、與我何干…',
+    searchPlaceholder: '搜標題、摘要、關鍵字…',
+    globalSearchBtn: '跨期全搜',
+    globalSearchBanner: (q, n) => `跨期全搜「${q}」：共命中 ${n} 條往期訊號`,
+    exitGlobalSearch: '返回本期',
     viewRanked: '相關度榜',
     viewGrouped: '按板塊',
     sectionCount: (n) => `${n} 篇`,
@@ -110,6 +162,18 @@ const I18N = {
     minutes: (m) => `${m} 分鐘`,
     savedBtn: '★ 已藏',
     saveBtn: '☆ 收藏',
+    topicSavedBtn: '✦ 已入池',
+    topicBtn: '✦ 存選題',
+    angles: ['公眾號長文', '實戰拆解帖', '短影音口播', 'Skill 靈感', '企業陪跑案例'],
+    angleLabel: '切入角度：',
+    notePlaceholder: '寫一句切入想法或實測切口（留空也可直接存入 Obsidian）…',
+    saveToObsBtn: '✦ 存入 Obsidian',
+    saveAndOpenBtn: '存入並開啟',
+    cancelBtn: '取消',
+    savedTopicPrefix: '✦ 已入選題池',
+    openInboxBtn: '◈ 開啟選題池',
+    dismissBtn: '✕ 少推此類',
+    undoBtn: '復原',
     attachBtn: '+ 對話',
     attachTitle: '作為上下文附入目前對話',
     whyLabel: '與我何干',
@@ -139,21 +203,51 @@ const I18N = {
     authorLabel: '作者 / 來源：',
     pubLabel: '發佈：',
     tocLabel: '章節速跳：',
+    weeklyKicker: (n, r) => `近 ${n} 期高優內參複盤 · ${r}`,
+    weeklyTitle: '近 7 日核心訊號與選題盤點',
+    backTodayBtn: '← 返回今日刊次',
+    copyWeeklyBtn: '📋 複製週報 Markdown',
+    exportWeeklyBtn: '◈ 歸檔週報至 Obsidian',
+    kpiTotal: '累計精選訊號',
+    kpiTotalSub: (n) => `涵蓋最近 ${n} 期`,
+    kpiTierS: 'S 級強相關必看',
+    kpiTierSSub: '高優先級實操訊號',
+    kpiTopics: '✦ 已入選題池',
+    kpiTopicsSub: (n) => `另已收藏 ★ ${n} 篇`,
+    kpiRead: '累計已精讀',
+    kpiReadSub: (m) => `總庫容量約 ${m} 分鐘`,
+    trackDistTitle: '各業務方向訊號熱度',
+    fbInsightTitle: '偏好自學習洞察',
+    fbPosLabel: '常收藏 / 存選題熱詞：',
+    fbNegLabel: '已降權 / 折疊特徵：',
+    fbEmpty: '日常點擊「★ 收藏」「✦ 存選題」或「✕ 少推此類」後，系統會自動學習你的偏好權重。',
+    applyLearnedBtn: '⚡ 一鍵寫回偏好權重',
+    weeklyTopHeading: '近期選題池、收藏與 S 級高分榜',
     toastRegenStart: '正在重新掃描信源並計算相關度…',
     toastRegenDone: (n) => `已重新整理本期（共 ${n} 條精選訊號）`,
     toastAttached: '已附入目前對話輸入框上方',
     toastLangSwitched: (label) => `已切換為 ${label}`,
+    toastTopicSaved: (f) => `已存入 Obsidian「${f}」`,
+    toastDismissed: '已折疊該條，後續將調低同類權重',
+    toastUndoDone: '已恢復該條目並撤銷降權',
+    toastWeeklyCopied: '週報 Markdown 已複製到剪貼簿',
+    toastWeeklyExported: '週報已歸檔至本機 Obsidian 目錄',
+    toastProfileSaved: '偏好設定已儲存生效',
   },
   ja: {
     allSelected: '本日の全厳選',
     tierSMust: 'Sランク必読',
     savedInIssue: '★ 保存済み',
+    topicInIssue: '✦ ネタ帳登録済',
+    weeklyNav: '📊 直近7日まとめ',
     archiveLabel: 'バックナンバー',
     archiveEmpty: 'アーカイブなし',
     channelStatus: 'ソース接続状況',
     autoPublishAt: (t) => `毎日 ${t} 自動発行`,
+    settingsBtn: '⚙ 設定',
+    settingsFullBtn: '⚙ ソース・重み設定',
     railBtn: '☰ 過去号',
-    topNotice: 'タイトルをクリックして右側に本文を展開 · 上部バーで4言語（簡/繁/日/韓）切替に対応。',
+    topNotice: 'タイトルをクリックして右側に本文展開（GitHub README対応）· Obsidian連携・4言語切替。',
     themeLight: '☀ ライト',
     themeDark: '☾ ダーク',
     regenBusy: '↻ スキャン中…',
@@ -167,7 +261,10 @@ const I18N = {
     tabTierS: (n) => `Sランク (${n})`,
     tabUnread: (n) => `未読 (${n})`,
     allTracks: '全分野',
-    searchPlaceholder: 'タイトル・要約・示唆を検索…',
+    searchPlaceholder: 'キーワード検索…',
+    globalSearchBtn: '全期間検索',
+    globalSearchBanner: (q, n) => `全期間検索「${q}」：過去号から ${n} 件ヒット`,
+    exitGlobalSearch: '最新号に戻る',
     viewRanked: '関連度順',
     viewGrouped: '分野別',
     sectionCount: (n) => `${n} 本`,
@@ -176,6 +273,18 @@ const I18N = {
     minutes: (m) => `${m} 分`,
     savedBtn: '★ 保存済',
     saveBtn: '☆ 保存',
+    topicSavedBtn: '✦ ネタ帳済',
+    topicBtn: '✦ ネタ帳へ',
+    angles: ['長文記事', '実践検証', 'ショート動画', 'Skill案', '導入事例'],
+    angleLabel: '切り口：',
+    notePlaceholder: 'メモや活用アイデアを入力（空欄のままObsidian保存も可）…',
+    saveToObsBtn: '✦ Obsidianに保存',
+    saveAndOpenBtn: '保存して開く',
+    cancelBtn: 'キャンセル',
+    savedTopicPrefix: '✦ ネタ帳保存済',
+    openInboxBtn: '◈ ネタ帳を開く',
+    dismissBtn: '✕ 興味なし',
+    undoBtn: '元に戻す',
     attachBtn: '+ チャット',
     attachTitle: '現在の会話コンテキストに添付',
     whyLabel: '自分への示唆',
@@ -205,21 +314,51 @@ const I18N = {
     authorLabel: '著者 / 出典：',
     pubLabel: '公開：',
     tocLabel: '目次ジャンプ：',
+    weeklyKicker: (n, r) => `直近 ${n} 号の振り返り · ${r}`,
+    weeklyTitle: '直近7日間の重要シグナル＆ネタ棚卸し',
+    backTodayBtn: '← 本日の号へ戻る',
+    copyWeeklyBtn: '📋 週報Markdownをコピー',
+    exportWeeklyBtn: '◈ Obsidianへ週報保存',
+    kpiTotal: '厳選記事合計',
+    kpiTotalSub: (n) => `直近 ${n} 号を集計`,
+    kpiTierS: 'Sランク必読',
+    kpiTierSSub: '高優先度シグナル',
+    kpiTopics: '✦ ネタ帳登録',
+    kpiTopicsSub: (n) => `お気に入り ★ ${n} 本`,
+    kpiRead: '既読数',
+    kpiReadSub: (m) => `総読了目安 約 ${m} 分`,
+    trackDistTitle: '分野別シグナル分布',
+    fbInsightTitle: '好み学習インサイト',
+    fbPosLabel: 'よく保存するキーワード：',
+    fbNegLabel: '非表示・減点キーワード：',
+    fbEmpty: '「★ 保存」「✦ ネタ帳へ」「✕ 興味なし」を使うと自動的に重みを学習します。',
+    applyLearnedBtn: '⚡ 学習した重みを設定に反映',
+    weeklyTopHeading: '直近のネタ帳・保存済み・Sランク上位',
     toastRegenStart: 'ソースを再スキャン中…',
     toastRegenDone: (n) => `最新号を更新しました（全 ${n} 件）`,
     toastAttached: 'チャット入力欄に添付しました',
     toastLangSwitched: (label) => `表示言語を ${label} に切り替えました`,
+    toastTopicSaved: (f) => `Obsidian「${f}」に追記しました`,
+    toastDismissed: '非表示にしました（類似トピックの重みを下げます）',
+    toastUndoDone: '元に戻しました',
+    toastWeeklyCopied: '週報Markdownをコピーしました',
+    toastWeeklyExported: 'Obsidianフォルダに週報を保存しました',
+    toastProfileSaved: '設定を保存しました',
   },
   ko: {
     allSelected: '오늘의 전체 엄선',
     tierSMust: 'S급 필수 확인',
     savedInIssue: '★ 저장됨',
+    topicInIssue: '✦ 글감 보관함',
+    weeklyNav: '📊 최근 7일 요약',
     archiveLabel: '지난 호 아카이브',
     archiveEmpty: '아카이브 없음',
     channelStatus: '소스 연결 상태',
     autoPublishAt: (t) => `매일 ${t} 자동 발행`,
+    settingsBtn: '⚙ 환경설정',
+    settingsFullBtn: '⚙ 소스 및 가중치 설정',
     railBtn: '☰ 지난호',
-    topNotice: '제목을 클릭하면 오른쪽 분할 창에서 본문이 열립니다 · 상단에서 4개 국어 즉시 전환 가능.',
+    topNotice: '제목 클릭 시 우측 본문 열람 (GitHub README 지원) · Obsidian 글감 저장 및 4개국어 전환.',
     themeLight: '☀ 라이트',
     themeDark: '☾ 다크',
     regenBusy: '↻ 스캔 중…',
@@ -233,7 +372,10 @@ const I18N = {
     tabTierS: (n) => `S급 (${n})`,
     tabUnread: (n) => `안 읽음 (${n})`,
     allTracks: '전체 분야',
-    searchPlaceholder: '제목, 요약, 시사점 검색…',
+    searchPlaceholder: '제목, 요약, 키워드 검색…',
+    globalSearchBtn: '전체기간 검색',
+    globalSearchBanner: (q, n) => `전체기간 검색 「${q}」: 총 ${n}건 일치`,
+    exitGlobalSearch: '이번 호로 복귀',
     viewRanked: '관련도순',
     viewGrouped: '분야별',
     sectionCount: (n) => `${n}편`,
@@ -242,6 +384,18 @@ const I18N = {
     minutes: (m) => `${m}분`,
     savedBtn: '★ 저장됨',
     saveBtn: '☆ 저장',
+    topicSavedBtn: '✦ 글감저장됨',
+    topicBtn: '✦ 글감저장',
+    angles: ['블로그 장문', '실전 분석글', '숏폼 대본', 'Skill 아이디어', '기업 컨설팅 사례'],
+    angleLabel: '기획 각도：',
+    notePlaceholder: '한 줄 메모나 활용 아이디어를 입력하세요 (비워두고 저장 가능)…',
+    saveToObsBtn: '✦ Obsidian에 저장',
+    saveAndOpenBtn: '저장 후 열기',
+    cancelBtn: '취소',
+    savedTopicPrefix: '✦ 글감 보관됨',
+    openInboxBtn: '◈ 글감노트 열기',
+    dismissBtn: '✕ 관심없음',
+    undoBtn: '실행취소',
     attachBtn: '+ 대화첨부',
     attachTitle: '현재 대화 컨텍스트에 첨부',
     whyLabel: '나와의 연관성',
@@ -271,10 +425,36 @@ const I18N = {
     authorLabel: '작성자 / 출처：',
     pubLabel: '발행：',
     tocLabel: '섹션 이동：',
+    weeklyKicker: (n, r) => `최근 ${n}호 핵심 리뷰 · ${r}`,
+    weeklyTitle: '최근 7일 핵심 시그널 및 글감 결산',
+    backTodayBtn: '← 오늘 호로 돌아가기',
+    copyWeeklyBtn: '📋 주간리포트 Markdown 복사',
+    exportWeeklyBtn: '◈ Obsidian에 주간리포트 저장',
+    kpiTotal: '누적 엄선 시그널',
+    kpiTotalSub: (n) => `최근 ${n}호 기준`,
+    kpiTierS: 'S급 필수 시그널',
+    kpiTierSSub: '최우선 실전 항목',
+    kpiTopics: '✦ 글감 보관함',
+    kpiTopicsSub: (n) => `별도 저장 ★ ${n}편`,
+    kpiRead: '누적 정독 완료',
+    kpiReadSub: (m) => `총 분량 약 ${m}분`,
+    trackDistTitle: '분야별 시그널 비중',
+    fbInsightTitle: '선호도 자동학습 인사이트',
+    fbPosLabel: '자주 저장한 키워드：',
+    fbNegLabel: '비관심 감점 키워드：',
+    fbEmpty: '「★ 저장」「✦ 글감저장」「✕ 관심없음」을 클릭하면 취향 가중치를 자동 학습합니다.',
+    applyLearnedBtn: '⚡ 학습된 가중치 일괄 반영',
+    weeklyTopHeading: '최근 글감 · 저장됨 · S급 상위 리스트',
     toastRegenStart: '소스를 다시 스캔하는 중…',
     toastRegenDone: (n) => `이번 호가 갱신되었습니다 (총 ${n}편)`,
     toastAttached: '현재 대화 입력창에 첨부되었습니다',
     toastLangSwitched: (label) => `언어가 ${label}로 전환되었습니다`,
+    toastTopicSaved: (f) => `Obsidian 「${f}」에 저장되었습니다`,
+    toastDismissed: '항목을 숨겼습니다 (유사 주제 가중치 하향)',
+    toastUndoDone: '숨김을 취소하고 복원했습니다',
+    toastWeeklyCopied: '주간 리포트 Markdown이 복사되었습니다',
+    toastWeeklyExported: 'Obsidian 폴더에 주간 리포트가 저장되었습니다',
+    toastProfileSaved: '환경설정이 저장되었습니다',
   },
 };
 
@@ -286,30 +466,65 @@ const state = {
   edition: null,
   readIds: new Set(),
   savedIds: new Set(),
-  sourceFilter: 'ALL',
+  topicIds: new Set(),
+  topicNotes: {},
+  dismissedIds: new Set(),
+  feedbackSummary: null,
+  obsidianInboxFile: '',
+
+  sourceFilter: 'ALL',  // 'ALL' | 'TIER_S' | 'SAVED' | 'TOPIC' | 'UNREAD' | 'WEEKLY' | <groupName>
   trackFilter: 'ALL',
   viewMode: 'RANKED',
   searchQuery: '',
+  globalSearch: false,
+  archiveSearchLoading: false,
+  archiveSearchResults: [],
+
+  // 一键存选题批注状态
+  composingTopicId: null,
+  composingInReader: false,
+  topicDraftAngle: '',
+  topicDraftNote: '',
+  savingTopic: false,
+
+  // 负反馈撤销状态
+  lastDismissedId: null,
+  lastDismissedDate: null,
+
+  // 近7日盘点状态
+  weeklyLoading: false,
+  weeklyDigest: null,
+
+  // 偏好设置抽屉状态
+  settingsOpen: false,
+  settingsTab: 'BASIC', // 'BASIC' | 'SOURCES' | 'TRACKS'
+  settingsSaving: false,
+  profileDraft: null,
+
   loading: true,
   regenerating: false,
   toastMsg: '',
+  toastUndoable: false,
   theme: 'light',
   canAttachContext: false,
   mobileRailOpen: false,
 
   // 客户端内嵌自适应阅读器状态
   activeItemId: null,
+  activeItemDate: null,
   readerLoading: false,
   readerArticle: null,
-  readerStyleMode: 'ORIGIN',  // 'ORIGIN' (原版排版) | 'CLEAN' (暖纸净读)
-  readerTransMode: 'TRANS',   // 'TRANS' (仅看译文) | 'BILINGUAL' (双语对照) | 'RAW' (看原文)
+  readerStyleMode: 'ORIGIN',
+  readerTransMode: 'TRANS',
   readerExpanded: false,
 };
 
 let mcpApp = null;
 let toastTimer = null;
+let searchDebounceTimer = null;
 let readerReqSeq = 0;
 let langReqSeq = 0;
+let searchReqSeq = 0;
 const articleMemCache = new Map();
 const editionMemCache = new Map();
 
@@ -331,14 +546,16 @@ function t() {
   return I18N[state.lang] || I18N['zh-CN'];
 }
 
-function showToast(msg) {
+function showToast(msg, undoable = false) {
   state.toastMsg = msg;
+  state.toastUndoable = undoable;
   renderToast();
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     state.toastMsg = '';
+    state.toastUndoable = false;
     renderToast();
-  }, 2400);
+  }, undoable ? 5000 : 2600);
 }
 
 function setTheme(themeName) {
@@ -348,6 +565,15 @@ function setTheme(themeName) {
   try {
     applyDocumentTheme(next);
   } catch (_) {}
+}
+
+function syncUserMarks(marks) {
+  if (!marks) return;
+  state.readIds = new Set(marks.read_ids || []);
+  state.savedIds = new Set(marks.saved_ids || []);
+  state.topicIds = new Set(marks.topic_ids || []);
+  state.topicNotes = marks.topic_notes || {};
+  state.dismissedIds = new Set(marks.dismissed_ids || []);
 }
 
 function applyPayload(payload) {
@@ -362,16 +588,24 @@ function applyPayload(payload) {
   if (payload.selected_date) {
     state.selectedDate = payload.selected_date;
   }
+  if (payload.feedback_summary) {
+    state.feedbackSummary = payload.feedback_summary;
+  }
+  if (payload.obsidian_inbox_file !== undefined) {
+    state.obsidianInboxFile = payload.obsidian_inbox_file || '';
+  }
+  if (payload.user_marks) {
+    syncUserMarks(payload.user_marks);
+  }
   if (payload.edition !== undefined) {
     state.edition = payload.edition;
     if (payload.edition && payload.edition.date) {
       state.selectedDate = payload.edition.date;
       editionMemCache.set(`${state.selectedDate}:${state.lang}`, payload.edition);
     }
-    // 若切换语种导致当前信源/方向分类词变化，重置为 ALL 防止筛选空置
     const validGroups = new Set(Object.keys(payload.edition?.counts || {}));
     if (
-      !['ALL', 'TIER_S', 'UNREAD', 'SAVED'].includes(state.sourceFilter) &&
+      !['ALL', 'TIER_S', 'UNREAD', 'SAVED', 'TOPIC', 'WEEKLY'].includes(state.sourceFilter) &&
       !validGroups.has(state.sourceFilter)
     ) {
       state.sourceFilter = 'ALL';
@@ -380,10 +614,6 @@ function applyPayload(payload) {
     if (state.trackFilter !== 'ALL' && validTracks.size > 0 && !validTracks.has(state.trackFilter)) {
       state.trackFilter = 'ALL';
     }
-  }
-  if (payload.user_marks) {
-    state.readIds = new Set(payload.user_marks.read_ids || []);
-    state.savedIds = new Set(payload.user_marks.saved_ids || []);
   }
   state.loading = false;
   renderApp();
@@ -401,7 +631,8 @@ async function callServer(toolName, args = {}) {
 async function selectEditionDate(dateStr) {
   if (!dateStr || state.regenerating) return;
   state.selectedDate = dateStr;
-  state.sourceFilter = 'ALL';
+  if (state.sourceFilter === 'WEEKLY') state.sourceFilter = 'ALL';
+  state.globalSearch = false;
   state.activeItemId = null;
   state.readerArticle = null;
   state.mobileRailOpen = false;
@@ -423,6 +654,85 @@ async function selectEditionDate(dateStr) {
   }
 }
 
+async function openWeeklyDigest() {
+  state.sourceFilter = 'WEEKLY';
+  state.globalSearch = false;
+  state.mobileRailOpen = false;
+  state.weeklyLoading = true;
+  renderApp();
+  try {
+    const data = await callServer('app_get_weekly_digest', { lang: state.lang, export_to_obsidian: false });
+    state.weeklyLoading = false;
+    if (data?.ok) {
+      state.weeklyDigest = data;
+      if (data.feedback_summary) state.feedbackSummary = data.feedback_summary;
+    }
+    renderApp();
+  } catch (err) {
+    state.weeklyLoading = false;
+    showToast(err?.message || 'Weekly load failed');
+    renderApp();
+  }
+}
+
+async function copyWeeklyMarkdown() {
+  const md = state.weeklyDigest?.markdown_report || '';
+  if (!md) return;
+  try {
+    await navigator.clipboard.writeText(md);
+    showToast(t().toastWeeklyCopied);
+    return;
+  } catch (_) {}
+  const ta = document.createElement('textarea');
+  ta.value = md;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  document.body.removeChild(ta);
+  showToast(t().toastWeeklyCopied);
+}
+
+async function exportWeeklyToObsidian() {
+  try {
+    const data = await callServer('app_get_weekly_digest', { lang: state.lang, export_to_obsidian: true });
+    if (data?.ok) {
+      state.weeklyDigest = data;
+      showToast(t().toastWeeklyExported);
+      if (data.exported_obsidian_url) {
+        await openExternalOrObsidian(data.exported_obsidian_url);
+      }
+    }
+  } catch (err) {
+    showToast(err?.message || 'Export failed');
+  }
+}
+
+async function runGlobalArchiveSearch(queryStr) {
+  const q = (queryStr || '').trim();
+  const seq = ++searchReqSeq;
+  if (!q) {
+    state.archiveSearchResults = [];
+    state.archiveSearchLoading = false;
+    refreshStreamContainerOnly();
+    return;
+  }
+  state.archiveSearchLoading = true;
+  refreshStreamContainerOnly();
+  try {
+    const data = await callServer('app_search_archive', { query: q, lang: state.lang, limit: 45 });
+    if (seq !== searchReqSeq) return;
+    state.archiveSearchLoading = false;
+    state.archiveSearchResults = data?.items || [];
+    refreshStreamContainerOnly();
+  } catch (_) {
+    if (seq !== searchReqSeq) return;
+    state.archiveSearchLoading = false;
+    refreshStreamContainerOnly();
+  }
+}
+
 async function switchLanguage(nextLang) {
   if (!nextLang || !I18N[nextLang] || nextLang === state.lang || state.switchingLang) return;
   const seq = ++langReqSeq;
@@ -432,17 +742,7 @@ async function switchLanguage(nextLang) {
 
   const label = (LANG_OPTIONS.find((x) => x[0] === nextLang) || [nextLang, nextLang])[1];
   const openItemId = state.activeItemId;
-
-  const memKey = `${state.selectedDate}:${nextLang}`;
-  if (editionMemCache.has(memKey) && !openItemId) {
-    state.edition = editionMemCache.get(memKey);
-    state.sourceFilter = 'ALL';
-    state.trackFilter = 'ALL';
-    renderApp();
-    callServer('app_get_dashboard', { date: state.selectedDate || undefined, lang: nextLang }).catch(() => {});
-    showToast(t().toastLangSwitched(label));
-    return;
-  }
+  const openDate = state.activeItemDate || state.selectedDate;
 
   state.switchingLang = true;
   if (openItemId) state.readerLoading = true;
@@ -457,30 +757,42 @@ async function switchLanguage(nextLang) {
       }),
     ];
     if (openItemId) {
-      const artKey = `${state.selectedDate}:${nextLang}:${openItemId}`;
+      const artKey = `${openDate}:${nextLang}:${openItemId}`;
       if (articleMemCache.has(artKey)) {
         tasks.push(Promise.resolve(articleMemCache.get(artKey)));
       } else {
         tasks.push(
           callServer('app_read_article', {
             item_id: openItemId,
-            date: state.selectedDate || undefined,
+            date: openDate || undefined,
             lang: nextLang,
           })
         );
       }
+    } else {
+      tasks.push(Promise.resolve(null));
     }
 
-    const [dashData, artData] = await Promise.all(tasks);
+    if (state.sourceFilter === 'WEEKLY') {
+      tasks.push(callServer('app_get_weekly_digest', { lang: nextLang, export_to_obsidian: false }));
+    }
+
+    const [dashData, artData, wkData] = await Promise.all(tasks);
     if (seq !== langReqSeq) return;
     state.switchingLang = false;
 
     if (openItemId && artData && artData.ok) {
-      articleMemCache.set(`${state.selectedDate}:${nextLang}:${openItemId}`, artData);
+      articleMemCache.set(`${openDate}:${nextLang}:${openItemId}`, artData);
       state.readerArticle = artData;
       state.readerLoading = false;
     } else if (openItemId) {
       state.readerLoading = false;
+    }
+    if (wkData?.ok) {
+      state.weeklyDigest = wkData;
+    }
+    if (state.globalSearch && state.searchQuery.trim()) {
+      runGlobalArchiveSearch(state.searchQuery);
     }
 
     if (dashData) {
@@ -510,6 +822,7 @@ async function regenerateCurrent() {
       lang: state.lang,
     });
     state.regenerating = false;
+    editionMemCache.clear();
     if (data) {
       applyPayload(data);
       showToast(t().toastRegenDone(data?.edition?.total_count || 0));
@@ -536,13 +849,175 @@ async function markItem(itemId, kind, explicitValue = undefined) {
       item_id: itemId,
       kind,
       value: nextVal,
+      date: state.selectedDate || undefined,
     });
-    if (data?.user_marks) {
-      state.readIds = new Set(data.user_marks.read_ids || []);
-      state.savedIds = new Set(data.user_marks.saved_ids || []);
+    if (data?.user_marks) syncUserMarks(data.user_marks);
+    if (data?.feedback_summary) state.feedbackSummary = data.feedback_summary;
+    renderApp();
+  } catch (_) {}
+}
+
+function openTopicComposer(itemId, inReader = false) {
+  if (state.composingTopicId === itemId && state.composingInReader === inReader) {
+    state.composingTopicId = null;
+    state.composingInReader = false;
+    renderApp();
+    return;
+  }
+  const existing = state.topicNotes[itemId] || {};
+  state.composingTopicId = itemId;
+  state.composingInReader = inReader;
+  state.topicDraftAngle = existing.angle || t().angles[0] || '';
+  state.topicDraftNote = existing.note || '';
+  renderApp();
+  requestAnimationFrame(() => {
+    const inp = document.getElementById('topic-note-input');
+    if (inp) inp.focus();
+  });
+}
+
+async function submitSaveToObsidian(itemId, openAfter = false) {
+  if (!itemId || state.savingTopic) return;
+  const itemObj = findVisibleItemById(itemId);
+  const itemDate = itemObj?.edition_date || state.activeItemDate || state.selectedDate;
+  state.savingTopic = true;
+  renderApp();
+  try {
+    const data = await callServer('app_save_to_obsidian', {
+      item_id: itemId,
+      date: itemDate || undefined,
+      angle: state.topicDraftAngle || '',
+      note: state.topicDraftNote || '',
+      open_after: Boolean(openAfter),
+    });
+    state.savingTopic = false;
+    state.composingTopicId = null;
+    state.composingInReader = false;
+    if (data?.ok) {
+      if (data.user_marks) syncUserMarks(data.user_marks);
+      if (data.feedback_summary) state.feedbackSummary = data.feedback_summary;
+      showToast(t().toastTopicSaved(data.file_name || '每日新知选题池.md'));
+    }
+    renderApp();
+  } catch (err) {
+    state.savingTopic = false;
+    showToast(err?.message || 'Save failed');
+    renderApp();
+  }
+}
+
+async function dismissItem(itemId) {
+  if (!itemId) return;
+  const itemObj = findVisibleItemById(itemId);
+  const itemDate = itemObj?.edition_date || state.selectedDate;
+  state.dismissedIds.add(itemId);
+  state.lastDismissedId = itemId;
+  state.lastDismissedDate = itemDate;
+  if (state.activeItemId === itemId) {
+    closeReader();
+  } else {
+    renderApp();
+  }
+  showToast(t().toastDismissed, true);
+
+  try {
+    const data = await callServer('app_feedback_item', {
+      item_id: itemId,
+      date: itemDate || undefined,
+      action: 'dismiss',
+    });
+    if (data?.user_marks) syncUserMarks(data.user_marks);
+    if (data?.feedback_summary) state.feedbackSummary = data.feedback_summary;
+    renderApp();
+  } catch (_) {}
+}
+
+async function undoDismissItem() {
+  const itemId = state.lastDismissedId;
+  if (!itemId) return;
+  const itemDate = state.lastDismissedDate || state.selectedDate;
+  state.dismissedIds.delete(itemId);
+  state.lastDismissedId = null;
+  showToast(t().toastUndoDone, false);
+  renderApp();
+
+  try {
+    const data = await callServer('app_feedback_item', {
+      item_id: itemId,
+      date: itemDate || undefined,
+      action: 'undo_dismiss',
+    });
+    if (data?.user_marks) syncUserMarks(data.user_marks);
+    if (data?.feedback_summary) state.feedbackSummary = data.feedback_summary;
+    const dash = await callServer('app_get_dashboard', { date: state.selectedDate || undefined, lang: state.lang });
+    if (dash) applyPayload(dash);
+  } catch (_) {}
+}
+
+// ---------------------------------------------------------------------------
+// ⚙ 偏好与信源设置抽屉逻辑
+// ---------------------------------------------------------------------------
+
+async function openSettingsDrawer(initialTab = 'BASIC') {
+  state.settingsOpen = true;
+  state.settingsTab = initialTab;
+  renderApp();
+  try {
+    const data = await callServer('app_get_profile', {});
+    if (data?.ok && data.profile) {
+      state.profileDraft = JSON.parse(JSON.stringify(data.profile));
+      if (!state.profileDraft.github_trending) {
+        state.profileDraft.github_trending = {
+          enabled: true,
+          group_name: 'GitHub开源',
+          queries: ['mcp-server OR agent-skills OR claude-code'],
+          min_stars: 25,
+          created_within_days: 14,
+          limit: 6,
+        };
+      }
+      if (data.feedback_summary) state.feedbackSummary = data.feedback_summary;
       renderApp();
     }
-  } catch (_) {}
+  } catch (err) {
+    showToast(err?.message || 'Failed to load profile');
+  }
+}
+
+async function saveProfileSettings(rebuildNow = false, applyLearned = false) {
+  if (state.settingsSaving) return;
+  state.settingsSaving = true;
+  renderApp();
+  try {
+    const data = await callServer('app_save_profile', {
+      profile_data: state.profileDraft || undefined,
+      apply_learned: Boolean(applyLearned),
+      rebuild_now: Boolean(rebuildNow),
+      date: state.selectedDate || undefined,
+      lang: state.lang,
+    });
+    state.settingsSaving = false;
+    if (data?.ok) {
+      state.profileDraft = JSON.parse(JSON.stringify(data.profile));
+      if (data.feedback_summary) state.feedbackSummary = data.feedback_summary;
+      editionMemCache.clear();
+      if (!applyLearned) {
+        state.settingsOpen = false;
+      }
+      if (data.dashboard) {
+        applyPayload(data.dashboard);
+      } else {
+        renderApp();
+      }
+      showToast(rebuildNow ? t().toastRegenDone(data.dashboard?.edition?.total_count || 0) : t().toastProfileSaved);
+    } else {
+      renderApp();
+    }
+  } catch (err) {
+    state.settingsSaving = false;
+    showToast(err?.message || 'Save failed');
+    renderApp();
+  }
 }
 
 async function openExternalOrObsidian(url, itemId = null) {
@@ -579,17 +1054,31 @@ async function openExternalOrObsidian(url, itemId = null) {
 // 客户端内嵌自适应阅读器核心逻辑
 // ---------------------------------------------------------------------------
 
-async function openInReader(itemId, forceRefresh = false) {
+function findVisibleItemById(itemId) {
+  const fromEd = (state.edition?.items || []).find((x) => x.id === itemId);
+  if (fromEd) return fromEd;
+  const fromSearch = (state.archiveSearchResults || []).find((x) => x.id === itemId);
+  if (fromSearch) return fromSearch;
+  const fromWeekly = (state.weeklyDigest?.highlights || []).find((x) => x.id === itemId);
+  return fromWeekly || null;
+}
+
+async function openInReader(itemId, forceRefresh = false, explicitDate = null) {
   if (!itemId) return;
   const seq = ++readerReqSeq;
+  const itemObj = findVisibleItemById(itemId);
+  const itemDate = explicitDate || itemObj?.edition_date || state.selectedDate;
+
   state.activeItemId = itemId;
+  state.activeItemDate = itemDate;
+  state.composingInReader = false;
   state.mobileRailOpen = false;
 
   if (!state.readIds.has(itemId)) {
     markItem(itemId, 'read', true);
   }
 
-  const cacheKey = `${state.selectedDate}:${state.lang}:${itemId}`;
+  const cacheKey = `${itemDate}:${state.lang}:${itemId}`;
   if (!forceRefresh && articleMemCache.has(cacheKey)) {
     state.readerArticle = articleMemCache.get(cacheKey);
     state.readerLoading = false;
@@ -605,7 +1094,7 @@ async function openInReader(itemId, forceRefresh = false) {
   try {
     const data = await callServer('app_read_article', {
       item_id: itemId,
-      date: state.selectedDate || undefined,
+      date: itemDate || undefined,
       force_refresh: Boolean(forceRefresh),
       lang: state.lang,
     });
@@ -615,22 +1104,21 @@ async function openInReader(itemId, forceRefresh = false) {
       articleMemCache.set(cacheKey, data);
       state.readerArticle = data;
     } else {
-      const fallbackItem = (state.edition?.items || []).find((x) => x.id === itemId);
       state.readerArticle = {
         ok: true,
         item_id: itemId,
         style_kind: 'external_only',
-        style_label: fallbackItem?.source_badge || '',
-        title: fallbackItem?.title || '',
-        author: fallbackItem?.source_badge || '',
+        style_label: itemObj?.source_badge || '',
+        title: itemObj?.title || '',
+        author: itemObj?.source_badge || '',
         published_at: '',
-        original_html: `<div class="fallback-snapshot"><p>${escapeHtml(fallbackItem?.summary || '')}</p></div>`,
-        clean_html: `<div class="fallback-snapshot"><p>${escapeHtml(fallbackItem?.summary || '')}</p></div>`,
+        original_html: `<div class="fallback-snapshot"><p>${escapeHtml(itemObj?.summary || '')}</p></div>`,
+        clean_html: `<div class="fallback-snapshot"><p>${escapeHtml(itemObj?.summary || '')}</p></div>`,
         toc: [],
         lazy_images: [],
-        source_url: fallbackItem?.url || '',
-        obsidian_url: fallbackItem?.obsidian_url || '',
-        why_me: fallbackItem?.why_me || '',
+        source_url: itemObj?.url || '',
+        obsidian_url: itemObj?.obsidian_url || '',
+        why_me: itemObj?.why_me || '',
       };
     }
     renderApp();
@@ -645,20 +1133,22 @@ async function openInReader(itemId, forceRefresh = false) {
 function closeReader() {
   readerReqSeq++;
   state.activeItemId = null;
+  state.activeItemDate = null;
   state.readerArticle = null;
   state.readerLoading = false;
   state.readerExpanded = false;
+  state.composingInReader = false;
   renderApp();
 }
 
 function stepReaderArticle(delta) {
-  const list = getFilteredItems();
+  const list = getActiveListItems();
   if (!list.length || !state.activeItemId) return;
   const idx = list.findIndex((x) => x.id === state.activeItemId);
   const nextIdx = idx + delta;
   if (nextIdx >= 0 && nextIdx < list.length) {
     const nextItem = list[nextIdx];
-    openInReader(nextItem.id);
+    openInReader(nextItem.id, false, nextItem.edition_date || null);
     requestAnimationFrame(() => {
       const cardEl = document.querySelector(`.feed-card[data-item-id="${CSS.escape(nextItem.id)}"]`);
       if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -765,6 +1255,7 @@ function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
         padding: 1px 6px;
         border-radius: 4px;
         font-size: 0.9em;
+        margin-right: 4px;
       }
       hr { border: none; border-top: 1px solid ${line}; margin: 1.8em 0; }
       ${bilingualCss(accent, biBg, ink)}
@@ -850,22 +1341,23 @@ function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
       color: ${ink2};
     }
     .obs-callout {
-      margin: 1.15em 0;
+      margin: 0 0 1.35em;
       padding: 12px 16px;
       border-left: 3.5px solid ${accent};
       background: ${calloutBg};
       border-radius: 8px;
     }
     .callout-title { font-weight: 700; font-size: 13.5px; color: ${accent}; margin-bottom: 5px; }
-    .callout-body { font-size: 14px; color: ${ink2}; }
+    .callout-body { font-size: 13.8px; color: ${ink2}; }
     .wiki-chip {
       display: inline-block;
       background: ${calloutBg};
       color: ${accent};
       padding: 1px 7px;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
+      margin: 2px 4px 2px 0;
     }
     .code-block-wrap {
       margin: 1.15em 0;
@@ -1015,8 +1507,7 @@ function extractDomainLabel(url) {
     const u = new URL(url);
     const h = u.hostname.replace(/^www\./, '');
     if (h === 'mp.weixin.qq.com') return 'WeChat';
-    if (h === 'scys.com') return 'scys.com';
-    if (h === 'biji.com') return 'biji.com';
+    if (h === 'github.com') return 'GitHub';
     return h;
   } catch (_) {
     return '';
@@ -1036,14 +1527,15 @@ function renderLangSwitchHtml() {
 }
 
 function getFilteredItems() {
-  const items = state.edition?.items || [];
+  const items = (state.edition?.items || []).filter((it) => !state.dismissedIds.has(it.id));
   const q = state.searchQuery.trim().toLowerCase();
   return items.filter((it) => {
     if (state.sourceFilter === 'TIER_S' && it.relevance_tier !== 'S') return false;
     if (state.sourceFilter === 'UNREAD' && state.readIds.has(it.id)) return false;
     if (state.sourceFilter === 'SAVED' && !state.savedIds.has(it.id)) return false;
+    if (state.sourceFilter === 'TOPIC' && !state.topicIds.has(it.id)) return false;
     if (
-      !['ALL', 'TIER_S', 'UNREAD', 'SAVED'].includes(state.sourceFilter) &&
+      !['ALL', 'TIER_S', 'UNREAD', 'SAVED', 'TOPIC', 'WEEKLY'].includes(state.sourceFilter) &&
       it.source_group !== state.sourceFilter
     ) {
       return false;
@@ -1051,7 +1543,7 @@ function getFilteredItems() {
     if (state.trackFilter !== 'ALL' && it.track !== state.trackFilter) {
       return false;
     }
-    if (q) {
+    if (q && !state.globalSearch) {
       const hay = `${it.title || ''} ${it.orig_title || ''} ${it.summary || ''} ${it.why_me || ''} ${it.source_badge || ''} ${it.author || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
@@ -1059,16 +1551,58 @@ function getFilteredItems() {
   });
 }
 
+function getActiveListItems() {
+  if (state.sourceFilter === 'WEEKLY') {
+    return (state.weeklyDigest?.highlights || []).filter((it) => !state.dismissedIds.has(it.id));
+  }
+  if (state.globalSearch && state.searchQuery.trim()) {
+    return (state.archiveSearchResults || []).filter((it) => !state.dismissedIds.has(it.id));
+  }
+  return getFilteredItems();
+}
+
+function renderTopicComposerHtml(itemId) {
+  const ui = t();
+  return `
+    <div class="topic-composer" data-composer-for="${escapeHtml(itemId)}">
+      <div class="composer-angles">
+        <span class="composer-label">${escapeHtml(ui.angleLabel)}</span>
+        ${ui.angles.map((ang) => `
+          <button type="button" class="angle-chip ${state.topicDraftAngle === ang ? 'active' : ''}" data-action="pick-angle" data-angle="${escapeHtml(ang)}">
+            ${escapeHtml(ang)}
+          </button>
+        `).join('')}
+      </div>
+      <div class="composer-input-row">
+        <input id="topic-note-input" class="composer-input" type="text" placeholder="${escapeHtml(ui.notePlaceholder)}" value="${escapeHtml(state.topicDraftNote)}" data-item-id="${escapeHtml(itemId)}" />
+        <button type="button" class="primary-solid-btn" data-action="submit-topic" data-id="${escapeHtml(itemId)}" data-open="0" ${state.savingTopic ? 'disabled' : ''}>
+          ${escapeHtml(ui.saveToObsBtn)}
+        </button>
+        <button type="button" class="ghost-btn" data-action="submit-topic" data-id="${escapeHtml(itemId)}" data-open="1" ${state.savingTopic ? 'disabled' : ''}>
+          ${escapeHtml(ui.saveAndOpenBtn)}
+        </button>
+        <button type="button" class="ghost-btn" data-action="cancel-topic">
+          ${escapeHtml(ui.cancelBtn)}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderCardHtml(it, rankIndex) {
   const ui = t();
   const isRead = state.readIds.has(it.id);
   const isSaved = state.savedIds.has(it.id);
+  const isTopic = state.topicIds.has(it.id);
+  const topicNoteObj = state.topicNotes[it.id] || null;
   const isActive = state.activeItemId === it.id;
+  const isComposing = state.composingTopicId === it.id && !state.composingInReader;
   const tier = it.relevance_tier || 'A';
   const score = it.relevance_score || 75;
   const webUrl = it.web_url || (it.url && !it.url.startsWith('obsidian://') ? it.url : '');
   const domainLabel = extractDomainLabel(webUrl || it.url);
   const related = Array.isArray(it.related_sources) ? it.related_sources : [];
+  const edDateAttr = it.edition_date ? `data-date="${escapeHtml(it.edition_date)}"` : '';
 
   return `
     <article class="feed-card ${isRead ? 'is-read' : ''} ${isActive ? 'is-active-reading' : ''}" data-item-id="${escapeHtml(it.id)}">
@@ -1077,6 +1611,7 @@ function renderCardHtml(it, rankIndex) {
           <span class="tier-badge tier-${escapeHtml(tier.toLowerCase())}" title="${escapeHtml(ui.scoreTitle(score))}">
             ${escapeHtml(tier)} · ${score}
           </span>
+          ${it.short_date ? `<span class="issue-date-pill">${escapeHtml(it.short_date)} #${it.issue_number || 1}</span>` : ''}
           <span class="source-pill">${escapeHtml(it.source_badge || it.source_group)}</span>
           <span class="track-pill">${escapeHtml(it.track || '')}</span>
           ${isRead ? `<span class="read-pill">${escapeHtml(ui.readBadge)}</span>` : ''}
@@ -1086,12 +1621,15 @@ function renderCardHtml(it, rankIndex) {
           <button type="button" class="icon-btn ${isSaved ? 'is-saved' : ''}" data-action="toggle-save" data-id="${escapeHtml(it.id)}">
             ${escapeHtml(isSaved ? ui.savedBtn : ui.saveBtn)}
           </button>
+          <button type="button" class="icon-btn ${isTopic ? 'is-topic' : ''}" data-action="open-topic" data-id="${escapeHtml(it.id)}" data-in-reader="0">
+            ${escapeHtml(isTopic ? ui.topicSavedBtn : ui.topicBtn)}
+          </button>
           ${state.canAttachContext ? `<button type="button" class="icon-btn" data-action="attach" data-id="${escapeHtml(it.id)}" title="${escapeHtml(ui.attachTitle)}">${escapeHtml(ui.attachBtn)}</button>` : ''}
         </div>
       </div>
 
       <h3 class="card-title">
-        <a href="#read-${escapeHtml(it.id)}" data-action="open-reader" data-id="${escapeHtml(it.id)}">
+        <a href="#read-${escapeHtml(it.id)}" data-action="open-reader" data-id="${escapeHtml(it.id)}" ${edDateAttr}>
           <span class="rank-num">${String(rankIndex).padStart(2, '0')}</span>${escapeHtml(it.title)}
         </a>
       </h3>
@@ -1105,10 +1643,25 @@ function renderCardHtml(it, rankIndex) {
         </div>
       ` : ''}
 
+      ${isTopic && topicNoteObj && !isComposing ? `
+        <div class="saved-topic-banner">
+          <span>
+            <strong>${escapeHtml(ui.savedTopicPrefix)}${topicNoteObj.angle ? ` [${escapeHtml(topicNoteObj.angle)}]` : ''}</strong>
+            ${topicNoteObj.note ? `：${escapeHtml(topicNoteObj.note)}` : ''}
+          </span>
+          <button type="button" class="icon-btn" data-action="open-topic" data-id="${escapeHtml(it.id)}" data-in-reader="0">✎</button>
+        </div>
+      ` : ''}
+
+      ${isComposing ? renderTopicComposerHtml(it.id) : ''}
+
       <div class="card-footer">
         <div class="jump-actions">
-          <button type="button" class="jump-link inline-read-btn" data-action="open-reader" data-id="${escapeHtml(it.id)}">
+          <button type="button" class="jump-link inline-read-btn" data-action="open-reader" data-id="${escapeHtml(it.id)}" ${edDateAttr}>
             ${escapeHtml(ui.readInline)}
+          </button>
+          <button type="button" class="jump-link topic-jump-btn" data-action="open-topic" data-id="${escapeHtml(it.id)}" data-in-reader="0">
+            ${escapeHtml(isTopic ? ui.topicSavedBtn : ui.topicBtn)}
           </button>
           ${webUrl ? `
             <button type="button" class="jump-link primary-jump" data-action="open-link" data-url="${escapeHtml(webUrl)}" data-id="${escapeHtml(it.id)}">
@@ -1120,9 +1673,15 @@ function renderCardHtml(it, rankIndex) {
               ${escapeHtml(ui.openObsidian)}
             </button>
           ` : ''}
-          <button type="button" class="jump-link subtle-toggle" data-action="toggle-read" data-id="${escapeHtml(it.id)}">
-            ${escapeHtml(isRead ? ui.markUnread : ui.markRead)}
-          </button>
+
+          <span class="footer-right-group">
+            <button type="button" class="subtle-toggle" data-action="toggle-read" data-id="${escapeHtml(it.id)}">
+              ${escapeHtml(isRead ? ui.markUnread : ui.markRead)}
+            </button>
+            <button type="button" class="dismiss-btn" data-action="dismiss-item" data-id="${escapeHtml(it.id)}">
+              ${escapeHtml(ui.dismissBtn)}
+            </button>
+          </span>
         </div>
 
         ${related.length > 0 ? `
@@ -1142,6 +1701,23 @@ function renderCardHtml(it, rankIndex) {
 
 function renderStreamHtml(filteredItems) {
   const ui = t();
+  if (state.globalSearch && state.searchQuery.trim()) {
+    const hits = (state.archiveSearchResults || []).filter((it) => !state.dismissedIds.has(it.id));
+    return `
+      <div class="archive-search-banner">
+        <span><strong>${escapeHtml(ui.globalSearchBanner(state.searchQuery.trim(), hits.length))}</strong></span>
+        <button type="button" class="ghost-btn" data-action="exit-global-search">${escapeHtml(ui.exitGlobalSearch)}</button>
+      </div>
+      ${state.archiveSearchLoading ? `
+        <div class="empty-box"><div class="spinner"></div><p>${escapeHtml(ui.loadingStream)}</p></div>
+      ` : hits.length === 0 ? `
+        <div class="empty-box"><p>${escapeHtml(ui.emptyFilter)}</p></div>
+      ` : `
+        <div class="cards-stack">${hits.map((it, idx) => renderCardHtml(it, idx + 1)).join('')}</div>
+      `}
+    `;
+  }
+
   if (state.loading) {
     return `<div class="empty-box"><div class="spinner"></div><p>${escapeHtml(ui.loadingStream)}</p></div>`;
   }
@@ -1196,14 +1772,367 @@ function renderStreamHtml(filteredItems) {
   return sections.join('');
 }
 
-function renderReaderPaneHtml(filteredItems) {
+function renderWeeklyDigestViewHtml() {
+  const ui = t();
+  if (state.weeklyLoading || !state.weeklyDigest) {
+    return `<div class="empty-box" style="margin-top:20px;"><div class="spinner"></div><p>${escapeHtml(ui.loadingStream)}</p></div>`;
+  }
+  const wk = state.weeklyDigest;
+  const fb = wk.feedback_summary || state.feedbackSummary || {};
+  const highlights = (wk.highlights || []).filter((it) => !state.dismissedIds.has(it.id));
+
+  return `
+    <div class="weekly-header">
+      <div class="weekly-title-block">
+        <div class="issue-kicker">${escapeHtml(ui.weeklyKicker(wk.edition_count || 0, wk.date_range || ''))}</div>
+        <h1>${escapeHtml(ui.weeklyTitle)}</h1>
+      </div>
+      <div class="weekly-actions">
+        <button type="button" class="ghost-btn" data-action="set-source" data-value="ALL">${escapeHtml(ui.backTodayBtn)}</button>
+        <button type="button" class="ghost-btn" data-action="copy-weekly">${escapeHtml(ui.copyWeeklyBtn)}</button>
+        <button type="button" class="primary-solid-btn" data-action="export-weekly">${escapeHtml(ui.exportWeeklyBtn)}</button>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">${escapeHtml(ui.kpiTotal)}</div>
+        <div class="kpi-val">${wk.total_items || 0}</div>
+        <div class="kpi-sub">${escapeHtml(ui.kpiTotalSub(wk.edition_count || 0))}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">${escapeHtml(ui.kpiTierS)}</div>
+        <div class="kpi-val accent">${wk.tier_s_count || 0}</div>
+        <div class="kpi-sub">${escapeHtml(ui.kpiTierSSub)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">${escapeHtml(ui.kpiTopics)}</div>
+        <div class="kpi-val ok">${wk.topic_count || 0}</div>
+        <div class="kpi-sub">${escapeHtml(ui.kpiTopicsSub(wk.saved_count || 0))}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">${escapeHtml(ui.kpiRead)}</div>
+        <div class="kpi-val">${wk.read_count || 0}</div>
+        <div class="kpi-sub">${escapeHtml(ui.kpiReadSub(wk.total_minutes || 0))}</div>
+      </div>
+    </section>
+
+    <section class="weekly-panels-row">
+      <div class="panel-box">
+        <div class="panel-box-title">
+          <span>${escapeHtml(ui.trackDistTitle)}</span>
+        </div>
+        ${(wk.track_stats || []).map((r) => `
+          <div class="track-bar-row">
+            <div class="track-bar-meta">
+              <span><strong>${escapeHtml(r.track)}</strong></span>
+              <span>${r.count} 篇 · S级 ${r.s_count} (${r.pct}%)</span>
+            </div>
+            <div class="track-bar-track">
+              <div class="track-bar-fill" style="width:${Math.max(5, r.pct)}%"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-title">
+          <span>${escapeHtml(ui.fbInsightTitle)}</span>
+          ${fb.has_recommendations ? `
+            <button type="button" class="ghost-btn" data-action="apply-learned-weights">${escapeHtml(ui.applyLearnedBtn)}</button>
+          ` : ''}
+        </div>
+        ${(fb.positive_top?.length || fb.negative_top?.length) ? `
+          ${fb.positive_top?.length ? `
+            <div class="cfg-hint">${escapeHtml(ui.fbPosLabel)}</div>
+            <div class="token-pills-wrap">
+              ${fb.positive_top.map((x) => `<span class="pos-token">+ ${escapeHtml(x.token)} (${x.count})</span>`).join('')}
+            </div>
+          ` : ''}
+          ${fb.negative_top?.length ? `
+            <div class="cfg-hint">${escapeHtml(ui.fbNegLabel)}</div>
+            <div class="token-pills-wrap">
+              ${fb.negative_top.map((x) => `<span class="neg-token">− ${escapeHtml(x.token)} (${x.count})</span>`).join('')}
+            </div>
+          ` : ''}
+        ` : `<p class="cfg-hint" style="margin:6px 0 0; line-height:1.6;">${escapeHtml(ui.fbEmpty)}</p>`}
+      </div>
+    </section>
+
+    <section class="track-section">
+      <div class="section-heading">
+        <h2>${escapeHtml(ui.weeklyTopHeading)}</h2>
+        <span class="section-count">${escapeHtml(ui.sectionCount(highlights.length))}</span>
+      </div>
+      <div class="cards-stack">
+        ${highlights.map((it, idx) => renderCardHtml(it, idx + 1)).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderSettingsDrawerHtml() {
+  if (!state.settingsOpen) return '';
+  const p = state.profileDraft;
+  const fb = state.feedbackSummary || {};
+  const gh = p?.github_trending || {};
+  const ima = p?.ima || {};
+  const vaults = Array.isArray(p?.obsidian_vaults) ? p.obsidian_vaults : [];
+  const rssList = Array.isArray(p?.rss_sources) ? p.rss_sources : [];
+  const tracks = Array.isArray(p?.tracks) ? p.tracks : [];
+
+  return `
+    <div class="drawer-backdrop" data-action="backdrop-close">
+      <aside class="settings-drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <h2>⚙ 偏好与信源可视化配置</h2>
+          <button type="button" class="ghost-btn" data-action="close-settings">✕ 关闭</button>
+        </div>
+
+        <div class="drawer-tabs">
+          <button type="button" class="tab-chip ${state.settingsTab === 'BASIC' ? 'active' : ''}" data-action="set-cfg-tab" data-tab="BASIC">
+            ① 基础与选题回流
+          </button>
+          <button type="button" class="tab-chip ${state.settingsTab === 'SOURCES' ? 'active' : ''}" data-action="set-cfg-tab" data-tab="SOURCES">
+            ② 信源开关与仓库
+          </button>
+          <button type="button" class="tab-chip ${state.settingsTab === 'TRACKS' ? 'active' : ''}" data-action="set-cfg-tab" data-tab="TRACKS">
+            ③ 赛道权重与自学习 ${fb.has_recommendations ? '●' : ''}
+          </button>
+        </div>
+
+        <div class="drawer-body">
+          ${!p ? `<div class="empty-box"><div class="spinner"></div><p>正在读取 profile.json…</p></div>` : state.settingsTab === 'BASIC' ? `
+            <div class="cfg-card">
+              <div class="cfg-card-title">刊头与排期设置</div>
+              <div class="cfg-grid-2">
+                <div class="cfg-field">
+                  <label>内参名称 (brand_title)</label>
+                  <input type="text" data-cfg="brand_title" value="${escapeHtml(p.brand_title || '')}" />
+                </div>
+                <div class="cfg-field">
+                  <label>刊头定位语 (masthead_kicker)</label>
+                  <input type="text" data-cfg="masthead_kicker" value="${escapeHtml(p.masthead_kicker || '')}" />
+                </div>
+              </div>
+              <div class="cfg-field">
+                <label>左侧栏副标题 (brand_subtitle)</label>
+                <input type="text" data-cfg="brand_subtitle" value="${escapeHtml(p.brand_subtitle || '')}" />
+              </div>
+              <div class="cfg-grid-3">
+                <div class="cfg-field">
+                  <label>每日出刊时间 (北京时间)</label>
+                  <input type="time" data-cfg="schedule_time" value="${escapeHtml(p.schedule_time || '11:00')}" />
+                </div>
+                <div class="cfg-field">
+                  <label>增量回溯窗口 (小时)</label>
+                  <input type="number" min="6" max="168" data-cfg-num="lookback_hours" value="${p.lookback_hours || 32}" />
+                </div>
+                <div class="cfg-field">
+                  <label>单期精选篇数上限</label>
+                  <input type="number" min="5" max="80" data-cfg-num="max_total_items" value="${p.max_total_items || 30}" />
+                </div>
+              </div>
+              <div class="cfg-hint">修改每日出刊时间后，会自动同步更新本机 Automations 定时触发配置。</div>
+            </div>
+
+            <div class="cfg-card">
+              <div class="cfg-card-title">✦ 一键「存选题」Obsidian 回流目标文件</div>
+              <div class="cfg-field">
+                <label>选题池 Markdown 文件路径 (支持 ~/ 相对主目录)</label>
+                <input type="text" data-cfg="obsidian_inbox_file" value="${escapeHtml(p.obsidian_inbox_file || '')}" placeholder="~/Documents/MyObsidianVault/每日新知选题池.md" />
+              </div>
+              <div class="cfg-hint">在卡片或右侧阅读器点击「✦ 存选题」时，会自动按日期分级追加待办卡片至该文件，无需手动建表。</div>
+            </div>
+          ` : state.settingsTab === 'SOURCES' ? `
+            <div class="cfg-card">
+              <div class="cfg-card-head">
+                <label class="switch-label">
+                  <input type="checkbox" data-cfg-gh-bool="enabled" ${gh.enabled !== false ? 'checked' : ''} />
+                  <span>启用 GitHub 热门新开源 AI 仓库扫描（支持 README 分屏直读）</span>
+                </label>
+              </div>
+              <div class="cfg-grid-3">
+                <div class="cfg-field">
+                  <label>最低 Star 门槛</label>
+                  <input type="number" min="5" max="5000" data-cfg-gh-num="min_stars" value="${gh.min_stars || 25}" />
+                </div>
+                <div class="cfg-field">
+                  <label>新仓创建天数内</label>
+                  <input type="number" min="3" max="90" data-cfg-gh-num="created_within_days" value="${gh.created_within_days || 14}" />
+                </div>
+                <div class="cfg-field">
+                  <label>单期收录上限</label>
+                  <input type="number" min="2" max="15" data-cfg-gh-num="limit" value="${gh.limit || 6}" />
+                </div>
+              </div>
+              <div class="cfg-field">
+                <label>GitHub 检索主题式（每行一条）</label>
+                <textarea data-cfg-gh-queries="1">${escapeHtml((gh.queries || []).join('\n'))}</textarea>
+              </div>
+            </div>
+
+            <div class="cfg-card">
+              <div class="cfg-card-head">
+                <span class="cfg-card-title">本地 Obsidian 知识库接入</span>
+                <button type="button" class="ghost-btn" data-action="cfg-add-vault">+ 新增本地库</button>
+              </div>
+              ${vaults.map((v, idx) => `
+                <div class="cfg-subitem">
+                  <div class="cfg-row-inline">
+                    <label class="switch-label">
+                      <input type="checkbox" data-vault-idx="${idx}" data-vault-bool="enabled" ${v.enabled ? 'checked' : ''} />
+                      <span>启用「${escapeHtml(v.name || '知识库')}」</span>
+                    </label>
+                    <button type="button" class="danger-link-btn" data-action="cfg-del-vault" data-idx="${idx}">删除</button>
+                  </div>
+                  <div class="cfg-grid-2">
+                    <div class="cfg-field">
+                      <label>显示名称</label>
+                      <input type="text" data-vault-idx="${idx}" data-vault-str="name" value="${escapeHtml(v.name || '')}" />
+                    </div>
+                    <div class="cfg-field">
+                      <label>本地文件夹路径</label>
+                      <input type="text" data-vault-idx="${idx}" data-vault-str="path" value="${escapeHtml(v.path || '')}" />
+                    </div>
+                  </div>
+                  <div class="cfg-grid-2">
+                    <div class="cfg-field">
+                      <label>每日采集子目录 (选填)</label>
+                      <input type="text" data-vault-idx="${idx}" data-vault-str="daily_log_subdir" value="${escapeHtml(v.daily_log_subdir || '')}" />
+                    </div>
+                    <div class="cfg-field">
+                      <label>笔记扫描子目录 (选填)</label>
+                      <input type="text" data-vault-idx="${idx}" data-vault-str="notes_subdir" value="${escapeHtml(v.notes_subdir || '')}" />
+                    </div>
+                  </div>
+                  <div class="cfg-field">
+                    <label>内部会议/私密排除词（逗号分隔，命中即跳过不入刊）</label>
+                    <input type="text" data-vault-idx="${idx}" data-vault-csv="exclude_keywords" value="${escapeHtml((v.exclude_keywords || []).join(', '))}" />
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="cfg-card">
+              <div class="cfg-card-title">社区热榜与可选 IMA 知识库</div>
+              <div class="cfg-grid-2">
+                <label class="switch-label">
+                  <input type="checkbox" data-cfg-bool="enable_hacker_news" ${p.enable_hacker_news !== false ? 'checked' : ''} />
+                  <span>接入 Hacker News 高赞 AI 讨论</span>
+                </label>
+                <label class="switch-label">
+                  <input type="checkbox" data-cfg-ima-bool="enabled" ${ima.enabled ? 'checked' : ''} />
+                  <span>接入腾讯 IMA 知识库</span>
+                </label>
+              </div>
+              ${ima.enabled ? `
+                <div class="cfg-grid-2">
+                  <div class="cfg-field">
+                    <label>IMA 知识库名称</label>
+                    <input type="text" data-cfg-ima-str="knowledge_base_name" value="${escapeHtml(ima.knowledge_base_name || '')}" />
+                  </div>
+                  <div class="cfg-field">
+                    <label>单次最多拉取篇数</label>
+                    <input type="number" min="3" max="40" data-cfg-ima-num="max_items" value="${ima.max_items || 15}" />
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="cfg-card">
+              <div class="cfg-card-head">
+                <span class="cfg-card-title">公开 RSS / Atom 一手信源 (${rssList.length})</span>
+                <button type="button" class="ghost-btn" data-action="cfg-add-rss">+ 新增 RSS</button>
+              </div>
+              ${rssList.map((r, idx) => `
+                <div class="rss-row">
+                  <input type="text" placeholder="名称" data-rss-idx="${idx}" data-rss-str="name" value="${escapeHtml(r.name || '')}" style="border:1px solid var(--line-strong);border-radius:6px;padding:4px 7px;background:var(--bg);color:var(--ink);font-size:12px;" />
+                  <input type="text" placeholder="https://.../rss.xml" data-rss-idx="${idx}" data-rss-str="url" value="${escapeHtml(r.url || '')}" style="border:1px solid var(--line-strong);border-radius:6px;padding:4px 7px;background:var(--bg);color:var(--ink);font-size:12px;" />
+                  <input type="number" min="1" max="15" title="单源上限" data-rss-idx="${idx}" data-rss-num="limit" value="${r.limit || 5}" style="border:1px solid var(--line-strong);border-radius:6px;padding:4px 6px;background:var(--bg);color:var(--ink);font-size:12px;" />
+                  <button type="button" class="danger-link-btn" data-action="cfg-del-rss" data-idx="${idx}">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="cfg-card">
+              <div class="cfg-card-head">
+                <span class="cfg-card-title">偏好自学习状态（已折叠 ${fb.dismissed_count || 0} 条）</span>
+                <button type="button" class="primary-solid-btn" data-action="apply-learned-weights" ${fb.has_recommendations ? '' : 'disabled'}>
+                  ⚡ 一键采纳推荐权重与热词
+                </button>
+              </div>
+              ${(fb.weight_adjustments?.length || fb.new_keyword_candidates?.length || fb.mute_word_candidates?.length) ? `
+                <div class="cfg-hint">
+                  ${fb.weight_adjustments?.map((a) => `方向「${escapeHtml(a.track)}」建议权重 ${a.current} → ${a.recommended}`).join(' · ')}
+                  ${fb.new_keyword_candidates?.length ? ` | 建议新增正向词：${escapeHtml(fb.new_keyword_candidates.join(', '))}` : ''}
+                  ${fb.mute_word_candidates?.length ? ` | 建议屏蔽词：${escapeHtml(fb.mute_word_candidates.join(', '))}` : ''}
+                </div>
+              ` : `<div class="cfg-hint">随着你日常点击「★ 收藏」「✦ 存选题」与「✕ 少推此类」，此处会自动生成权重微调与新关键词建议。</div>`}
+            </div>
+
+            <div class="cfg-card">
+              <div class="cfg-card-head">
+                <span class="cfg-card-title">个人业务关注方向与权重 (${tracks.length})</span>
+                <button type="button" class="ghost-btn" data-action="cfg-add-track">+ 新增方向</button>
+              </div>
+              ${tracks.map((trk, idx) => `
+                <div class="cfg-subitem">
+                  <div class="cfg-row-inline">
+                    <strong>方向 #${idx + 1}</strong>
+                    <button type="button" class="danger-link-btn" data-action="cfg-del-track" data-idx="${idx}">删除</button>
+                  </div>
+                  <div class="cfg-grid-2">
+                    <div class="cfg-field">
+                      <label>方向名称</label>
+                      <input type="text" data-trk-idx="${idx}" data-trk-str="track" value="${escapeHtml(trk.track || '')}" />
+                    </div>
+                    <div class="cfg-field">
+                      <label>基础相关度权重 (5–45)</label>
+                      <input type="number" min="5" max="45" data-trk-idx="${idx}" data-trk-num="weight" value="${trk.weight || 20}" />
+                    </div>
+                  </div>
+                  <div class="cfg-field">
+                    <label>命中加分关键词（逗号分隔）</label>
+                    <textarea data-trk-idx="${idx}" data-trk-csv="keywords">${escapeHtml((trk.keywords || []).join(', '))}</textarea>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="cfg-card">
+              <div class="cfg-card-title">营销噪音与报名水帖屏蔽词</div>
+              <div class="cfg-field">
+                <label>标题或导语命中任意词即自动跳过（逗号分隔）</label>
+                <textarea data-cfg-csv="promo_skip_words">${escapeHtml((p.promo_skip_words || []).join(', '))}</textarea>
+              </div>
+            </div>
+          `}
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" class="ghost-btn" data-action="close-settings">取消</button>
+          <button type="button" class="ghost-btn" data-action="save-settings" data-rebuild="0" ${state.settingsSaving ? 'disabled' : ''}>
+            💾 仅保存配置
+          </button>
+          <button type="button" class="primary-solid-btn" data-action="save-settings" data-rebuild="1" ${state.settingsSaving ? 'disabled' : ''}>
+            ${state.settingsSaving ? '正在保存处理…' : '💾 保存并重跑本期'}
+          </button>
+        </div>
+      </aside>
+    </div>
+  `;
+}
+
+function renderReaderPaneHtml(activeList) {
   if (!state.activeItemId) return '';
   const ui = t();
 
-  const curIdx = filteredItems.findIndex((x) => x.id === state.activeItemId);
+  const curIdx = activeList.findIndex((x) => x.id === state.activeItemId);
   const hasPrev = curIdx > 0;
-  const hasNext = curIdx >= 0 && curIdx < filteredItems.length - 1;
+  const hasNext = curIdx >= 0 && curIdx < activeList.length - 1;
   const isSaved = state.savedIds.has(state.activeItemId);
+  const isTopic = state.topicIds.has(state.activeItemId);
   const art = state.readerArticle;
 
   const isRaw = !art?.has_translation || state.readerTransMode === 'RAW';
@@ -1269,6 +2198,9 @@ function renderReaderPaneHtml(filteredItems) {
           <button type="button" class="reader-nav-btn ${isSaved ? 'is-saved' : ''}" data-action="toggle-save" data-id="${escapeHtml(state.activeItemId)}">
             ${escapeHtml(isSaved ? ui.savedBtn : ui.saveBtn)}
           </button>
+          <button type="button" class="reader-nav-btn ${isTopic ? 'is-topic' : ''}" data-action="open-topic" data-id="${escapeHtml(state.activeItemId)}" data-in-reader="1">
+            ${escapeHtml(isTopic ? ui.topicSavedBtn : ui.topicBtn)}
+          </button>
           ${art?.obsidian_url ? `
             <button type="button" class="reader-nav-btn" data-action="open-link" data-url="${escapeHtml(art.obsidian_url)}" data-id="${escapeHtml(state.activeItemId)}">
               ◈ Obsidian
@@ -1302,6 +2234,7 @@ function renderReaderPaneHtml(filteredItems) {
                   <strong>${escapeHtml(ui.whyLabel)}：</strong>${escapeHtml(dispWhy)}
                 </div>
               ` : ''}
+              ${state.composingInReader && state.composingTopicId === state.activeItemId ? renderTopicComposerHtml(state.activeItemId) : ''}
             </header>
 
             ${toc.length >= 2 ? `
@@ -1326,7 +2259,124 @@ function renderReaderPaneHtml(filteredItems) {
 function renderToast() {
   const el = document.getElementById('toast-root');
   if (!el) return;
-  el.innerHTML = state.toastMsg ? `<div class="toast-pill">${escapeHtml(state.toastMsg)}</div>` : '';
+  if (!state.toastMsg) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = `
+    <div class="toast-pill">
+      <span>${escapeHtml(state.toastMsg)}</span>
+      ${state.toastUndoable ? `<button type="button" class="toast-undo-btn" data-action="undo-dismiss">${escapeHtml(t().undoBtn)}</button>` : ''}
+    </div>
+  `;
+}
+
+function refreshStreamContainerOnly() {
+  const container = document.getElementById('stream-container-box');
+  if (!container) return;
+  container.innerHTML = renderStreamHtml(getFilteredItems());
+}
+
+function bindLiveInputs(root) {
+  const searchEl = root.querySelector('#search-input');
+  if (searchEl) {
+    searchEl.addEventListener('input', (ev) => {
+      state.searchQuery = ev.target.value;
+      if (state.globalSearch) {
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          runGlobalArchiveSearch(state.searchQuery);
+        }, 180);
+      } else {
+        refreshStreamContainerOnly();
+      }
+    });
+  }
+
+  const topicInput = root.querySelector('#topic-note-input');
+  if (topicInput) {
+    topicInput.addEventListener('input', (ev) => {
+      state.topicDraftNote = ev.target.value;
+    });
+    topicInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        submitSaveToObsidian(topicInput.getAttribute('data-item-id'), false);
+      }
+    });
+  }
+
+  // Settings Drawer live bindings (zero full-page re-render while typing)
+  const drawer = root.querySelector('.settings-drawer');
+  if (drawer && state.profileDraft) {
+    drawer.addEventListener('input', (ev) => {
+      const el = ev.target;
+      const p = state.profileDraft;
+      if (!p) return;
+      const splitCsv = (s) => s.split(/[,，\n]/).map((x) => x.trim()).filter(Boolean);
+
+      if (el.hasAttribute('data-cfg')) {
+        p[el.getAttribute('data-cfg')] = el.value;
+      } else if (el.hasAttribute('data-cfg-num')) {
+        p[el.getAttribute('data-cfg-num')] = Number(el.value) || 0;
+      } else if (el.hasAttribute('data-cfg-csv')) {
+        p[el.getAttribute('data-cfg-csv')] = splitCsv(el.value);
+      } else if (el.hasAttribute('data-cfg-gh-num')) {
+        p.github_trending = p.github_trending || {};
+        p.github_trending[el.getAttribute('data-cfg-gh-num')] = Number(el.value) || 10;
+      } else if (el.hasAttribute('data-cfg-gh-queries')) {
+        p.github_trending = p.github_trending || {};
+        p.github_trending.queries = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
+      } else if (el.hasAttribute('data-cfg-ima-str')) {
+        p.ima = p.ima || {};
+        p.ima[el.getAttribute('data-cfg-ima-str')] = el.value;
+      } else if (el.hasAttribute('data-cfg-ima-num')) {
+        p.ima = p.ima || {};
+        p.ima[el.getAttribute('data-cfg-ima-num')] = Number(el.value) || 15;
+      } else if (el.hasAttribute('data-vault-idx')) {
+        const idx = Number(el.getAttribute('data-vault-idx'));
+        const v = p.obsidian_vaults?.[idx];
+        if (!v) return;
+        if (el.hasAttribute('data-vault-str')) v[el.getAttribute('data-vault-str')] = el.value;
+        if (el.hasAttribute('data-vault-csv')) v[el.getAttribute('data-vault-csv')] = splitCsv(el.value);
+      } else if (el.hasAttribute('data-rss-idx')) {
+        const idx = Number(el.getAttribute('data-rss-idx'));
+        const r = p.rss_sources?.[idx];
+        if (!r) return;
+        if (el.hasAttribute('data-rss-str')) r[el.getAttribute('data-rss-str')] = el.value;
+        if (el.hasAttribute('data-rss-num')) r[el.getAttribute('data-rss-num')] = Number(el.value) || 5;
+      } else if (el.hasAttribute('data-trk-idx')) {
+        const idx = Number(el.getAttribute('data-trk-idx'));
+        const trk = p.tracks?.[idx];
+        if (!trk) return;
+        if (el.hasAttribute('data-trk-str')) trk[el.getAttribute('data-trk-str')] = el.value;
+        if (el.hasAttribute('data-trk-num')) trk[el.getAttribute('data-trk-num')] = Number(el.value) || 20;
+        if (el.hasAttribute('data-trk-csv')) trk[el.getAttribute('data-trk-csv')] = splitCsv(el.value);
+      }
+    });
+
+    drawer.addEventListener('change', (ev) => {
+      const el = ev.target;
+      const p = state.profileDraft;
+      if (!p || el.type !== 'checkbox') return;
+      if (el.hasAttribute('data-cfg-bool')) {
+        p[el.getAttribute('data-cfg-bool')] = el.checked;
+      } else if (el.hasAttribute('data-cfg-gh-bool')) {
+        p.github_trending = p.github_trending || {};
+        p.github_trending[el.getAttribute('data-cfg-gh-bool')] = el.checked;
+      } else if (el.hasAttribute('data-cfg-ima-bool')) {
+        p.ima = p.ima || {};
+        p.ima[el.getAttribute('data-cfg-ima-bool')] = el.checked;
+        renderApp();
+      } else if (el.hasAttribute('data-vault-bool')) {
+        const idx = Number(el.getAttribute('data-vault-idx'));
+        if (p.obsidian_vaults?.[idx]) {
+          p.obsidian_vaults[idx][el.getAttribute('data-vault-bool')] = el.checked;
+          renderApp();
+        }
+      }
+    });
+  }
 }
 
 function renderApp() {
@@ -1341,18 +2391,22 @@ function renderApp() {
   const counts = ed?.counts || {};
   const countEntries = Object.entries(counts);
   const brandTitle = ed?.brand_title || '每日新知';
-  const brandSub = ed?.brand_subtitle || 'Obsidian · IMA · Web';
+  const brandSub = ed?.brand_subtitle || 'Obsidian · GitHub · Web';
   const mastheadKicker = ed?.masthead_kicker || 'AI Brief';
   const trackNames = Array.isArray(ed?.track_names) && ed.track_names.length
     ? ed.track_names
     : [...new Set((ed?.items || []).map((x) => x.track).filter(Boolean))];
-  const allItems = ed?.items || [];
+  const allItems = (ed?.items || []).filter((x) => !state.dismissedIds.has(x.id));
   const sCount = allItems.filter((x) => x.relevance_tier === 'S').length;
   const savedInEdition = allItems.filter((x) => state.savedIds.has(x.id)).length;
+  const topicInEdition = allItems.filter((x) => state.topicIds.has(x.id)).length;
   const unreadCount = allItems.filter((x) => !state.readIds.has(x.id)).length;
   const filtered = getFilteredItems();
+  const activeList = getActiveListItems();
 
   const hasReader = Boolean(state.activeItemId);
+  const isWeekly = state.sourceFilter === 'WEEKLY';
+  const hasRecs = Boolean(state.feedbackSummary?.has_recommendations);
 
   const shellClasses = [
     'workspace-shell',
@@ -1373,9 +2427,9 @@ function renderApp() {
         </div>
 
         <div class="rail-quick">
-          <button type="button" class="quick-item ${state.sourceFilter === 'ALL' ? 'active' : ''}" data-action="set-source" data-value="ALL">
+          <button type="button" class="quick-item ${state.sourceFilter === 'ALL' && !state.globalSearch ? 'active' : ''}" data-action="set-source" data-value="ALL">
             <span>${escapeHtml(ui.allSelected)}</span>
-            <span class="quick-num">${ed?.total_count || 0}</span>
+            <span class="quick-num">${allItems.length}</span>
           </button>
           <button type="button" class="quick-item ${state.sourceFilter === 'TIER_S' ? 'active' : ''}" data-action="set-source" data-value="TIER_S">
             <span>${escapeHtml(ui.tierSMust)}</span>
@@ -1385,12 +2439,20 @@ function renderApp() {
             <span>${escapeHtml(ui.savedInIssue)}</span>
             <span class="quick-num">${savedInEdition}</span>
           </button>
+          <button type="button" class="quick-item ${state.sourceFilter === 'TOPIC' ? 'active' : ''}" data-action="set-source" data-value="TOPIC">
+            <span>${escapeHtml(ui.topicInIssue)}</span>
+            <span class="quick-num ok-num">${topicInEdition}</span>
+          </button>
+          <button type="button" class="quick-item ${isWeekly ? 'active' : ''}" data-action="open-weekly">
+            <span>${escapeHtml(ui.weeklyNav)}</span>
+            <span class="quick-num">7d</span>
+          </button>
         </div>
 
         <div class="rail-section-label">${escapeHtml(ui.archiveLabel)}</div>
         <div class="archive-list">
           ${state.archive.length === 0 ? `<div class="archive-empty">${escapeHtml(ui.archiveEmpty)}</div>` : state.archive.map((row) => `
-            <button type="button" class="archive-item ${row.date === state.selectedDate ? 'active' : ''}" data-action="select-date" data-date="${escapeHtml(row.date)}">
+            <button type="button" class="archive-item ${!isWeekly && row.date === state.selectedDate ? 'active' : ''}" data-action="select-date" data-date="${escapeHtml(row.date)}">
               <div class="archive-date-row">
                 <span class="archive-md">${escapeHtml(row.short_date)}</span>
                 <span class="archive-wk">${escapeHtml(localizeWeekday(row.weekday))}</span>
@@ -1411,6 +2473,10 @@ function renderApp() {
           <div class="footer-meta">
             ${escapeHtml(ed?.curation_mode || '')} · ${escapeHtml(ui.autoPublishAt(ed?.schedule_time || '11:00'))}
           </div>
+          <button type="button" class="rail-settings-btn" data-action="open-settings">
+            <span>${escapeHtml(ui.settingsFullBtn)}</span>
+            ${hasRecs ? '<span class="rec-dot" title="有可采纳的偏好权重建议"></span>' : ''}
+          </button>
         </div>
       </aside>
 
@@ -1423,6 +2489,9 @@ function renderApp() {
             </div>
             <div class="notice-actions">
               ${renderLangSwitchHtml()}
+              <button type="button" class="ghost-btn" data-action="open-settings">
+                ${escapeHtml(ui.settingsBtn)}${hasRecs ? ' ●' : ''}
+              </button>
               <button type="button" class="ghost-btn" data-action="toggle-theme">
                 ${escapeHtml(state.theme === 'dark' ? ui.themeLight : ui.themeDark)}
               </button>
@@ -1432,68 +2501,74 @@ function renderApp() {
             </div>
           </div>
 
-          ${ed ? `
-            <header class="masthead">
-              <div class="issue-kicker">${escapeHtml(ui.issuePrefix(ed.issue_number || 1, mastheadKicker))}</div>
-              <h1 class="display-date">${escapeHtml(ed.display_date || ed.date)}</h1>
-              <div class="masthead-stats">
-                ${countEntries.map(([gName, cnt]) => `<span>${escapeHtml(gName)} ${cnt}</span><span class="dot">·</span>`).join('')}
-                <span>${escapeHtml(ui.issueStats(ed.total_count || 0, ed.total_minutes || 0))}</span>
-              </div>
-            </header>
+          ${isWeekly ? renderWeeklyDigestViewHtml() : `
+            ${ed ? `
+              <header class="masthead">
+                <div class="issue-kicker">${escapeHtml(ui.issuePrefix(ed.issue_number || 1, mastheadKicker))}</div>
+                <h1 class="display-date">${escapeHtml(ed.display_date || ed.date)}</h1>
+                <div class="masthead-stats">
+                  ${countEntries.map(([gName, cnt]) => `<span>${escapeHtml(gName)} ${cnt}</span><span class="dot">·</span>`).join('')}
+                  <span>${escapeHtml(ui.issueStats(allItems.length, ed.total_minutes || 0))}</span>
+                </div>
+              </header>
 
-            <section class="lead-digest">
-              <div class="digest-kicker">${escapeHtml(ui.digestKicker)}</div>
-              <p class="digest-body">${escapeHtml(ed.lead_summary || '')}</p>
-            </section>
+              <section class="lead-digest">
+                <div class="digest-kicker">${escapeHtml(ui.digestKicker)}</div>
+                <p class="digest-body">${escapeHtml(ed.lead_summary || '')}</p>
+              </section>
 
-            <section class="toolbar">
-              <div class="filter-tabs">
-                ${[
-                  ['ALL', ui.tabAll(ed.total_count || 0)],
-                  ['TIER_S', ui.tabTierS(sCount)],
-                  ...countEntries.map(([gName, cnt]) => [gName, `${gName} (${cnt})`]),
-                  ['UNREAD', ui.tabUnread(unreadCount)],
-                ].map(([val, label]) => `
-                  <button type="button" class="tab-chip ${state.sourceFilter === val ? 'active' : ''}" data-action="set-source" data-value="${escapeHtml(val)}">
-                    ${escapeHtml(label)}
-                  </button>
-                `).join('')}
-              </div>
-
-              <div class="toolbar-second-row">
-                <div class="track-chips">
+              <section class="toolbar">
+                <div class="filter-tabs">
                   ${[
-                    ['ALL', ui.allTracks],
-                    ...trackNames.map((trk) => [trk, trk]),
+                    ['ALL', ui.tabAll(allItems.length)],
+                    ['TIER_S', ui.tabTierS(sCount)],
+                    ...countEntries.map(([gName, cnt]) => [gName, `${gName} (${cnt})`]),
+                    ['UNREAD', ui.tabUnread(unreadCount)],
                   ].map(([val, label]) => `
-                    <button type="button" class="sub-chip ${state.trackFilter === val ? 'active' : ''}" data-action="set-track" data-value="${escapeHtml(val)}">
+                    <button type="button" class="tab-chip ${state.sourceFilter === val && !state.globalSearch ? 'active' : ''}" data-action="set-source" data-value="${escapeHtml(val)}">
                       ${escapeHtml(label)}
                     </button>
                   `).join('')}
                 </div>
 
-                <div class="right-controls">
-                  <div class="search-wrap">
-                    <input id="search-input" type="search" placeholder="${escapeHtml(ui.searchPlaceholder)}" value="${escapeHtml(state.searchQuery)}" />
+                <div class="toolbar-second-row">
+                  <div class="track-chips">
+                    ${[
+                      ['ALL', ui.allTracks],
+                      ...trackNames.map((trk) => [trk, trk]),
+                    ].map(([val, label]) => `
+                      <button type="button" class="sub-chip ${state.trackFilter === val ? 'active' : ''}" data-action="set-track" data-value="${escapeHtml(val)}">
+                        ${escapeHtml(label)}
+                      </button>
+                    `).join('')}
                   </div>
-                  <div class="mode-switch">
-                    <button type="button" class="mode-btn ${state.viewMode === 'RANKED' ? 'active' : ''}" data-action="set-view" data-value="RANKED">${escapeHtml(ui.viewRanked)}</button>
-                    <button type="button" class="mode-btn ${state.viewMode === 'GROUPED' ? 'active' : ''}" data-action="set-view" data-value="GROUPED">${escapeHtml(ui.viewGrouped)}</button>
+
+                  <div class="right-controls">
+                    <div class="search-wrap">
+                      <input id="search-input" type="search" placeholder="${escapeHtml(ui.searchPlaceholder)}" value="${escapeHtml(state.searchQuery)}" />
+                      <button type="button" class="global-search-toggle ${state.globalSearch ? 'active' : ''}" data-action="toggle-global-search" title="跨所有往期归档全文检索">
+                        ${escapeHtml(ui.globalSearchBtn)}
+                      </button>
+                    </div>
+                    <div class="mode-switch">
+                      <button type="button" class="mode-btn ${state.viewMode === 'RANKED' ? 'active' : ''}" data-action="set-view" data-value="RANKED">${escapeHtml(ui.viewRanked)}</button>
+                      <button type="button" class="mode-btn ${state.viewMode === 'GROUPED' ? 'active' : ''}" data-action="set-view" data-value="GROUPED">${escapeHtml(ui.viewGrouped)}</button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </section>
-          ` : ''}
+              </section>
+            ` : ''}
 
-          <section class="stream-container">
-            ${renderStreamHtml(filtered)}
-          </section>
+            <section id="stream-container-box" class="stream-container">
+              ${renderStreamHtml(filtered)}
+            </section>
+          `}
         </div>
       </main>
 
-      ${renderReaderPaneHtml(filtered)}
+      ${renderReaderPaneHtml(activeList)}
     </div>
+    ${renderSettingsDrawerHtml()}
   `;
 
   const nextMainStage = root.querySelector('.main-stage');
@@ -1505,19 +2580,7 @@ function renderApp() {
     mountReaderShadowDom();
   }
 
-  const searchEl = document.getElementById('search-input');
-  if (searchEl) {
-    searchEl.addEventListener('input', (ev) => {
-      const pos = ev.target.selectionStart;
-      state.searchQuery = ev.target.value;
-      renderApp();
-      const nextInput = document.getElementById('search-input');
-      if (nextInput) {
-        nextInput.focus();
-        try { nextInput.setSelectionRange(pos, pos); } catch (_) {}
-      }
-    });
-  }
+  bindLiveInputs(root);
 }
 
 document.addEventListener('click', (ev) => {
@@ -1529,7 +2592,7 @@ document.addEventListener('click', (ev) => {
     switchLanguage(btn.getAttribute('data-lang'));
   } else if (action === 'open-reader') {
     ev.preventDefault();
-    openInReader(btn.getAttribute('data-id'));
+    openInReader(btn.getAttribute('data-id'), false, btn.getAttribute('data-date') || null);
   } else if (action === 'close-reader') {
     closeReader();
   } else if (action === 'toggle-expand') {
@@ -1556,7 +2619,28 @@ document.addEventListener('click', (ev) => {
     regenerateCurrent();
   } else if (action === 'set-source') {
     state.sourceFilter = btn.getAttribute('data-value') || 'ALL';
+    state.globalSearch = false;
     state.mobileRailOpen = false;
+    renderApp();
+  } else if (action === 'open-weekly') {
+    openWeeklyDigest();
+  } else if (action === 'copy-weekly') {
+    copyWeeklyMarkdown();
+  } else if (action === 'export-weekly') {
+    exportWeeklyToObsidian();
+  } else if (action === 'toggle-global-search') {
+    state.globalSearch = !state.globalSearch;
+    renderApp();
+    if (state.globalSearch && state.searchQuery.trim()) {
+      runGlobalArchiveSearch(state.searchQuery);
+    }
+    requestAnimationFrame(() => {
+      const inp = document.getElementById('search-input');
+      if (inp) inp.focus();
+    });
+  } else if (action === 'exit-global-search') {
+    state.globalSearch = false;
+    state.searchQuery = '';
     renderApp();
   } else if (action === 'set-track') {
     state.trackFilter = btn.getAttribute('data-value') || 'ALL';
@@ -1568,14 +2652,92 @@ document.addEventListener('click', (ev) => {
     state.sourceFilter = 'ALL';
     state.trackFilter = 'ALL';
     state.searchQuery = '';
+    state.globalSearch = false;
     renderApp();
   } else if (action === 'toggle-save') {
     markItem(btn.getAttribute('data-id'), 'saved');
   } else if (action === 'toggle-read') {
     markItem(btn.getAttribute('data-id'), 'read');
+  } else if (action === 'open-topic') {
+    openTopicComposer(btn.getAttribute('data-id'), btn.getAttribute('data-in-reader') === '1');
+  } else if (action === 'pick-angle') {
+    const ang = btn.getAttribute('data-angle') || '';
+    state.topicDraftAngle = state.topicDraftAngle === ang ? '' : ang;
+    renderApp();
+    requestAnimationFrame(() => {
+      const inp = document.getElementById('topic-note-input');
+      if (inp) inp.focus();
+    });
+  } else if (action === 'submit-topic') {
+    submitSaveToObsidian(btn.getAttribute('data-id'), btn.getAttribute('data-open') === '1');
+  } else if (action === 'cancel-topic') {
+    state.composingTopicId = null;
+    state.composingInReader = false;
+    renderApp();
+  } else if (action === 'dismiss-item') {
+    dismissItem(btn.getAttribute('data-id'));
+  } else if (action === 'undo-dismiss') {
+    undoDismissItem();
+  } else if (action === 'open-settings') {
+    openSettingsDrawer(state.feedbackSummary?.has_recommendations ? 'TRACKS' : 'BASIC');
+  } else if (action === 'close-settings' || action === 'backdrop-close') {
+    state.settingsOpen = false;
+    renderApp();
+  } else if (action === 'set-cfg-tab') {
+    state.settingsTab = btn.getAttribute('data-tab') || 'BASIC';
+    renderApp();
+  } else if (action === 'cfg-add-vault') {
+    if (state.profileDraft) {
+      state.profileDraft.obsidian_vaults = state.profileDraft.obsidian_vaults || [];
+      state.profileDraft.obsidian_vaults.push({
+        enabled: true,
+        name: '新本地知识库',
+        id_prefix: 'obs',
+        path: '~/Documents/MyObsidianVault',
+        daily_log_subdir: '',
+        notes_subdir: '',
+        exclude_content_types: [],
+        exclude_keywords: [],
+      });
+      renderApp();
+    }
+  } else if (action === 'cfg-del-vault') {
+    const idx = Number(btn.getAttribute('data-idx'));
+    if (state.profileDraft?.obsidian_vaults) {
+      state.profileDraft.obsidian_vaults.splice(idx, 1);
+      renderApp();
+    }
+  } else if (action === 'cfg-add-rss') {
+    if (state.profileDraft) {
+      state.profileDraft.rss_sources = state.profileDraft.rss_sources || [];
+      state.profileDraft.rss_sources.push({ name: '新订阅源', url: 'https://', tier: 'T1', lang: 'zh', limit: 5 });
+      renderApp();
+    }
+  } else if (action === 'cfg-del-rss') {
+    const idx = Number(btn.getAttribute('data-idx'));
+    if (state.profileDraft?.rss_sources) {
+      state.profileDraft.rss_sources.splice(idx, 1);
+      renderApp();
+    }
+  } else if (action === 'cfg-add-track') {
+    if (state.profileDraft) {
+      state.profileDraft.tracks = state.profileDraft.tracks || [];
+      state.profileDraft.tracks.push({ track: '新关注方向', weight: 20, keywords: ['ai', 'agent'] });
+      renderApp();
+    }
+  } else if (action === 'cfg-del-track') {
+    const idx = Number(btn.getAttribute('data-idx'));
+    if (state.profileDraft?.tracks && state.profileDraft.tracks.length > 1) {
+      state.profileDraft.tracks.splice(idx, 1);
+      renderApp();
+    }
+  } else if (action === 'save-settings') {
+    saveProfileSettings(btn.getAttribute('data-rebuild') === '1', false);
+  } else if (action === 'apply-learned-weights') {
+    saveProfileSettings(false, true);
   } else if (action === 'attach') {
     const id = btn.getAttribute('data-id');
-    const item = (state.edition?.items || []).find((x) => x.id === id);
+    const item = findVisibleItemById(id);
     if (item) attachItemToChat(item);
   } else if (action === 'toggle-theme') {
     setTheme(state.theme === 'dark' ? 'light' : 'dark');
@@ -1587,83 +2749,68 @@ document.addEventListener('click', (ev) => {
 });
 
 document.addEventListener('keydown', (ev) => {
-  if (!state.activeItemId) return;
   const tag = (ev.target?.tagName || '').toLowerCase();
-  if (tag === 'input' || tag === 'textarea') return;
+  if (tag === 'input' || tag === 'textarea') {
+    if (ev.key === 'Escape' && state.composingTopicId) {
+      state.composingTopicId = null;
+      state.composingInReader = false;
+      renderApp();
+    }
+    return;
+  }
   if (ev.key === 'Escape') {
+    if (state.settingsOpen) {
+      state.settingsOpen = false;
+      renderApp();
+      return;
+    }
+    if (!state.activeItemId) return;
     if (state.readerExpanded) {
       state.readerExpanded = false;
       renderApp();
     } else {
       closeReader();
     }
-  } else if (ev.key === 'j') {
+  } else if (state.activeItemId && ev.key === 'j') {
     stepReaderArticle(1);
-  } else if (ev.key === 'k') {
+  } else if (state.activeItemId && ev.key === 'k') {
     stepReaderArticle(-1);
   }
 });
 
 async function bootstrap() {
   renderApp();
-
-  if (window.__INITIAL_BRIEF_DATA__ && window.parent === window) {
-    applyPayload(window.__INITIAL_BRIEF_DATA__);
-    return;
-  }
-
   try {
-    const app = new App({ name: '每日新知', version: '1.2.0' }, {}, { autoResize: false });
-    mcpApp = app;
+    mcpApp = new App(
+      { name: 'daily-brief-ui', version: '1.2.0' },
+      {},
+      { autoResize: false }
+    );
 
-    app.ontoolinput = () => {
-      state.loading = true;
-      renderApp();
-    };
-
-    app.ontoolresult = (result) => {
+    mcpApp.ontoolresult = (result) => {
       if (result?.structuredContent) {
         applyPayload(result.structuredContent);
       }
     };
 
-    app.onhostcontextchanged = (ctx) => {
-      if (ctx?.theme) {
-        setTheme(ctx.theme);
-        renderApp();
-      }
+    mcpApp.onhostcontextchanged = (ctx) => {
+      if (ctx?.theme) setTheme(ctx.theme);
       if (ctx?.styles?.variables) {
         try { applyHostStyleVariables(ctx.styles.variables); } catch (_) {}
       }
     };
 
-    await app.connect();
-    const ctx = app.getHostContext();
-    if (ctx?.theme) setTheme(ctx.theme);
-    if (ctx?.styles?.variables) {
-      try { applyHostStyleVariables(ctx.styles.variables); } catch (_) {}
-    }
-    const caps = app.getHostCapabilities();
+    await mcpApp.connect();
+    const initCtx = mcpApp.getHostContext?.();
+    if (initCtx?.theme) setTheme(initCtx.theme);
+    const caps = mcpApp.getHostCapabilities?.();
     state.canAttachContext = Boolean(caps?.updateModelContext);
 
-    setTimeout(async () => {
-      if (state.loading && !state.edition) {
-        try {
-          const data = await callServer('app_get_dashboard', {});
-          if (data) applyPayload(data);
-        } catch (_) {
-          state.loading = false;
-          renderApp();
-        }
-      }
-    }, 350);
+    const data = await callServer('app_get_dashboard', {});
+    if (data) applyPayload(data);
   } catch (_) {
-    if (window.__INITIAL_BRIEF_DATA__) {
-      applyPayload(window.__INITIAL_BRIEF_DATA__);
-    } else {
-      state.loading = false;
-      renderApp();
-    }
+    state.loading = false;
+    renderApp();
   }
 }
 

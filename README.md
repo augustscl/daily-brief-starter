@@ -1,8 +1,8 @@
 # 每日新知 (Daily Brief Starter for Antigravity)
 
-一套运行在 **Google Antigravity 2.0 桌面端（`v2.34.0+`）** 左侧边栏的个人定制内参工作台插件。
+一套运行在 **Google Antigravity 2.0 桌面端（`v2.34.0+`）** 左侧边栏的个人定制内参工作台插件（当前版本 **`v1.2.0`**）。
 
-不需要装 Docker、不需要配 PostgreSQL 数据库、也不需要额外买第三方大模型 API Key：每天定时扫描你本机的 **Obsidian 知识库新增笔记**、可选 **腾讯 IMA 知识库** 与 **全网 / X 热门资讯**，按你自己的业务相关度打分聚簇成刊；点击任意标题即可在客户端右侧 **64% 分屏抽屉**里沿用原文排版直读正文。
+不需要装 Docker、不需要配 PostgreSQL 数据库、也不需要额外买第三方大模型 API Key：每天定时扫描你本机的 **Obsidian 知识库新增笔记**、**GitHub 热门新开源仓库**、可选 **腾讯 IMA 知识库** 与 **全网 / X 热门资讯**，按你自己的业务相关度打分聚簇成刊；点击任意标题即可在客户端右侧 **64% 分屏抽屉**里直读正文或一键存入本地 Obsidian 选题池。
 
 ![每日新知左侧栏全屏内参工作台](docs/preview-dashboard.webp)
 
@@ -18,9 +18,9 @@
 请将 https://github.com/augustscl/daily-brief-starter.git 克隆到 ~/Downloads/daily-brief-starter（若本机未配 git 可直接下载最新 Release 压缩包解压），读取其中的 README.md、CUSTOMIZE.md 和 profile.example.json，帮我在本机安装并定制《每日新知》左侧栏全屏插件。
 
 在修改配置前，先向我确认 4 个问题：
-1. 我电脑上要接入哪几个本地 Obsidian 知识库或 Markdown 文件夹（以及有没有需要自动排除的内部会议、客户纪要关键词）；
+1. 我电脑上要接入哪几个本地 Obsidian 知识库或 Markdown 文件夹（以及选题池回流保存到哪份 .md 文件、有没有需要排除的内部会议关键词）；
 2. 我眼下最关心的 3-4 个核心业务或学习方向是什么（用来帮我生成专属的相关度打分词典和「与我何干」实操提示）；
-3. 我平时常看的行业公众号、博客或 RSS 地址有哪些（没特别指定就先用默认高质量 AI 信源）；
+3. 我平时常看的行业公众号、博客、GitHub 主题词或 RSS 地址有哪些（没特别指定就先用默认高质量 AI 信源）；
 4. 每天自动扫描出刊定在几点最顺手（默认北京时间 11:00）。
 
 等我回复确认后，请自动执行 bash install.sh 完成独立环境安装，写入我的 ~/.gemini/config/plugins/daily-brief/profile.json，现场实跑生成今天第 1 期内容，并告诉我在哪里点开面板和开启定时开关。
@@ -42,7 +42,7 @@ bash install.sh
 
 脚本会自动完成 5 件事：
 1. 将插件文件同步至 `~/.gemini/config/plugins/daily-brief/`；
-2. 初始化个人配置文件 `~/.gemini/config/plugins/daily-brief/profile.json`（后续升级不覆盖已有个人配置）；
+2. 初始化个人配置文件 `~/.gemini/config/plugins/daily-brief/profile.json`（后续升级保留已有个人配置）；
 3. 在插件目录内创建独立 `.venv` 虚拟环境并仅安装 `mcp` 与 `Pillow`；
 4. 创建每日 11:00 定时任务模板 `~/.gemini/config/sidecars/daily-brief-11am/sidecar.json`；
 5. 立即拉取内置公开信源生成第 1 期示范刊次。
@@ -50,20 +50,20 @@ bash install.sh
 安装跑完后：
 - 在 Antigravity 桌面端按 **`Cmd + R`**（Windows 按 `Ctrl + R`）刷新窗口；
 - 点击左侧边栏 **`Plugins` → `每日新知`**，即可展开全屏纸感内参工作台；
-- 如需开启每天 11:00 自动出刊，点左侧边栏 **`Automations`**，打开 **`每日新知 11:00 自动出刊`** 开关即可。
+- 如需调整信源、关键词权重或出刊时间，直接点面板内的 **`⚙ 偏好设置`** 可视化修改并保存；
+- 如需开启每天自动出刊，点左侧边栏 **`Automations`**，打开 **`每日新知 11:00 自动出刊`** 开关即可。
 
 ---
 
-## 三、核心特性
+## 三、核心特性（含 `v1.2.0` 全新升级）
 
-- **简/繁/日/韩四语全局联动 + 双语对照阅读（v1.1.0 新增）**：顶栏一键切换 `简体中文`、`繁體中文`、`日本語`、`한국어`，无需配置任何第三方 API Key；右侧阅读器支持 **「仅看译文 / 双语对照 / 看原文」** 零延迟瞬切，自动保护 `<pre><code>` 代码块与 `Antigravity`、`Obsidian`、`MCP`、`LLM` 等专有术语不被误译，翻译结果自动落盘缓存。
-- **零改代码定制个人权重**：所有知识库路径、行业 RSS、业务方向关键词与内部会议拦截词全部集中在 `profile.json`，改配置无需碰代码（详见 [CUSTOMIZE.md](CUSTOMIZE.md)）。
-- **零上下文损耗架构**：基于 MCP Apps（SEP-1865 标准）双入口挂载（`global` 全屏主页 + `aux_pane` 右侧停靠栏），切换往期、筛选、收藏与拉取全文均走 `visibility: ["app"]` 私有通道，日常对话 **0 Token 损耗**。
-- **右侧 64% 分屏自适应阅读器**：
-  - **微信公众号**：提取 `#js_content` 富文本节点并在独立 `Shadow DOM` 沙箱内渲染，服务端无 Referer 拉取微信配图并用 `Pillow` 转成 WebP 内联返回，1:1 保留原号排版且不裂图；
-  - **本地 Obsidian 笔记**：毫秒级直读本机 `.md` 原稿与本地图片附件，自动提取顶部章节速跳芯片，支持一键唤起本地 Obsidian 定位原文件；
-  - **GitHub Gist / 科技媒体专栏**：免 API 配额拉取 `/raw` 原稿，右上角支持一键切换 **「原版排版 / 暖纸净读」**，支持键盘 `j / k` 切上下篇与 `Esc` 收起。
-- **同事件多源聚簇与硬广过滤**：多路信源报道同一事件时自动合并主卡并挂交叉信源芯片；自动剔除大会报名、直播预约等软文噪音。
+- **一键「✦ 存选题」回流本地 Obsidian（v1.2.0 新增）**：在卡片流或右侧阅读器点 `✦ 存选题`，可选切入角度芯片（如公众号长文、实战拆解帖、短视频口播、Skill 灵感）并补一句批注，自动按日期分级追加到你指定的本地 Obsidian `.md` 选题池，支持一键唤起 Obsidian 定位查看。
+- **跨期全局秒搜 +「📊 近7日盘点」复盘看板（v1.2.0 新增）**：搜索框旁内置 `跨期全搜` 开关，零数据库毫秒级检索所有往期归档并支持分屏直读；左侧栏新增 `📊 近7日盘点` 视图，自动汇总近 7 期篇数、S 级看点、赛道分布与已存选题，支持一键复制或归档周报 Markdown 到 Obsidian。
+- **GitHub 热门新仓库接入 + `README.md` 原生分屏直读（v1.2.0 新增）**：免 Token 检索近期飙升的开源 AI / MCP / Agent 仓库，点击卡片直接在右侧渲染仓库统计指标、完整 `README.md` 表格代码与相对路径架构图，同时支持四语双语对照。
+- **「✕ 少推此类」负反馈折叠与偏好权重自调优（v1.2.0 新增）**：不感兴趣的内容点 `✕ 少推此类` 立即折叠（支持撤销），系统结合你的 `★ 收藏`、`✦ 存选题` 与折叠记录自动学习关键词加减分，并在偏好设置里提供一键写回权重建议。
+- **面板内可视化「⚙ 偏好设置」抽屉（v1.2.0 新增）**：无需手改 JSON，直接在侧拉抽屉内增删本地 Obsidian 库、GitHub 检索词、RSS 订阅源、赛道权重与每日出刊时间（修改时间自动同步后台定时任务）。
+- **简/繁/日/韩四语全局联动 + 双语对照阅读（v1.1.0）**：顶栏一键切换 `简体中文`、`繁體中文`、`日本語`、`한국어`，右侧阅读器支持 **「仅看译文 / 双语对照 / 看原文」** 零延迟瞬切，自动保护代码块与专有技术名词不被误译。
+- **右侧 64% 分屏自适应阅读器（零上下文损耗）**：基于 MCP Apps（SEP-1865 标准）双入口挂载，日常浏览与拉取全文走 `visibility: ["app"]` 私有通道，主对话 **0 Token 损耗**；支持微信公众号原版排版（Pillow 转码 WebP 防裂图）、本地 Obsidian 笔记、GitHub 仓库与 Gist 原稿直读。
 
 ---
 
@@ -71,18 +71,19 @@ bash install.sh
 
 ```text
 daily-brief-starter/
-├── plugin.json                        # Antigravity 插件清单
+├── plugin.json                        # Antigravity 插件清单 (v1.2.0)
 ├── mcp_config.json                    # 本地 Python MCP 服务启动声明
 ├── profile.example.json               # 个人配置模板（安装后生成 profile.json）
 ├── install.sh                         # 一键安装与环境初始化脚本
 ├── scripts/
-│   ├── collect_and_build.py           # 多源增量采集、去重聚簇与相关度打分引擎
-│   └── article_reader.py              # 正文提取、样式安全清洗与 Pillow 配图转码
+│   ├── collect_and_build.py           # 多源增量采集、GitHub 热榜、负反馈自调权与成刊引擎
+│   ├── article_reader.py              # 正文清洗、GitHub README 渲染与 Pillow 配图转码
+│   └── translator.py                  # 免密钥四语并发翻译、术语保护与双轨 HTML 生成
 ├── server/
-│   └── mcp_server.py                  # 暴露 ui:// 资源、全屏入口与前端交互接口
+│   └── mcp_server.py                  # 暴露 ui:// 资源、存选题、跨期全搜、周报与配置接口
 ├── ui/
-│   └── app.html                       # 已打包好的单文件前端（开箱即用，免装 Node）
-├── ui-src/                            # 前端源码（仅在自行魔改界面样式时使用）
+│   └── app.html                       # 已预打包单文件前端（开箱即用，免装 Node）
+├── ui-src/                            # 前端源码（仅在自行定制界面样式时使用）
 │   ├── client.js
 │   ├── template.html
 │   └── build.mjs
@@ -97,7 +98,7 @@ npm install --no-save @modelcontextprotocol/ext-apps esbuild
 node ui-src/build.mjs ~/.gemini/config/plugins/daily-brief/ui/app.html
 ```
 
-打包完成后在 Antigravity 按 `Cmd + R` 重载窗口即可看到新界面。
+打包完成后在 Antigravity 按 `Cmd + R` 重载窗口即可看到新界面（若修改了 `server/` 或 `scripts/` 下的 Python 代码，需重启一次 `mcp_server.py` 进程）。
 
 ---
 

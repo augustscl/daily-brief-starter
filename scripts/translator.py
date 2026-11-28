@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""《每日新知》零 API 账单多语言极速翻译与排版保护模块。
+"""《每日新知》(Daily Brief Starter v1.2) — 零 API 账单多语言极速翻译与排版保护模块。
 
 支持语种：
 - zh-CN (简体中文)
@@ -8,7 +8,7 @@
 - ko    (한국어)
 
 核心特性：
-1. 专有名词保护：Antigravity、Obsidian、Codex、MCP、Shadow DOM 等产品/协议名原样保留，绝不误翻成“反重力/黑曜石”。
+1. 动态专有名词保护：自动合并 profile.json 中的品牌名、本地 Obsidian 库名及技术协议词，绝不误翻。
 2. 代码与媒体保护：跳过 <pre>、<svg>、<img> 整棵子树，行内 <code>...</code> 占位还原，100% 保留原版排版样式。
 3. 双轨 HTML 输出：一次请求同时产出「仅看译文」与「原文+译文上下双语对照」两套富文本 HTML，前端零延迟瞬切。
 4. 本地落盘缓存：翻译结果按内容哈希缓存在 plugin_data/daily-brief/translation_cache/，二次切换毫秒级响应。
@@ -28,12 +28,13 @@ import urllib.parse
 import urllib.request
 
 SUPPORTED_LANGS = ("zh-CN", "zh-TW", "ja", "ko")
+PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 
-# 按长度降序排列，防止短词先匹配破坏长词组；拉丁缩写词另配单词边界防止误伤普通英文单词
-PROTECTED_PHRASES = (
+BASE_PROTECTED_PHRASES = (
     "Skills over MCP",
     "Google Workspace",
     "Google Cloud",
+    "Hacker News",
     "Claude Code",
     "GitHub Gist",
     "Shadow DOM",
@@ -52,11 +53,39 @@ PROTECTED_PHRASES = (
     "每日新知",
 )
 
-_TERM_PATTERN = re.compile(
-    "|".join(re.escape(t) for t in PROTECTED_PHRASES)
-    + r"|\b(?:LLMs?|Agents?|Skills?|Prompts?|Tokens?|Wiki|MCP|FDE|IMA|RAG|SOP|CLI|APIs?|SDKs?|JSON|Markdown|WebP)\b",
-    flags=re.IGNORECASE,
+_ACRONYM_BOUNDARY_PAT = (
+    r"\b[A-Za-z0-9_.-]{2,}/[A-Za-z0-9_.-]{2,}\b"
+    r"|\b(?:LLMs?|Agents?|Skills?|Prompts?|Tokens?|Wiki|MCP|FDE|IMA|RAG|SOP|CLI|APIs?|SDKs?|JSON|Markdown|WebP|Stars|Forks)\b"
 )
+
+
+def _build_term_pattern() -> re.Pattern[str]:
+    phrases = set(BASE_PROTECTED_PHRASES)
+    for cfg_name in ("profile.json", "profile.example.json"):
+        p = PLUGIN_ROOT / cfg_name
+        if p.exists():
+            try:
+                prof = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(prof, dict):
+                    if prof.get("brand_title"):
+                        phrases.add(str(prof["brand_title"]).strip())
+                    for v in prof.get("obsidian_vaults") or []:
+                        if isinstance(v, dict) and v.get("name"):
+                            phrases.add(str(v["name"]).strip())
+                    ima_kb = (prof.get("ima") or {}).get("knowledge_base_name")
+                    if ima_kb:
+                        phrases.add(str(ima_kb).strip())
+                break
+            except Exception:
+                pass
+    ordered = sorted((x for x in phrases if len(x) >= 2), key=len, reverse=True)
+    return re.compile(
+        "|".join(re.escape(t) for t in ordered) + "|" + _ACRONYM_BOUNDARY_PAT,
+        flags=re.IGNORECASE,
+    )
+
+
+_TERM_PATTERN = _build_term_pattern()
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _KANA_HANGUL_RE = re.compile(r"[\u3040-\u30ff\uac00-\ud7af]")
@@ -92,7 +121,6 @@ def normalize_lang(lang: str | None) -> str:
 
 
 def _classify_source_lang(text: str) -> str:
-    """区分中文文本与非中文（英文/日韩等）文本，避免混合批次导致 sl=auto 漏翻英文。"""
     s = _TERM_PATTERN.sub("", text)
     if _KANA_HANGUL_RE.search(s):
         return "other"
@@ -109,7 +137,6 @@ def needs_translation(text: str, target_lang: str) -> bool:
     s = (text or "").strip()
     if not s or len(s) <= 1:
         return False
-    # 纯数字、URL、文件路径直接跳过
     if s.startswith(("http://", "https://", "obsidian://", "/", "~/")):
         return False
     src_kind = _classify_source_lang(s)
@@ -121,7 +148,6 @@ def needs_translation(text: str, target_lang: str) -> bool:
 
 
 def _protect_tokens(text: str, extra_html_codes: list[str] | None = None) -> tuple[str, list[str]]:
-    """将行内 HTML 片段与专有技术名词替换为 ⟦K0⟧ 占位符。"""
     vault: list[str] = []
     work = text
 
@@ -148,9 +174,7 @@ def _restore_tokens(translated: str, vault: list[str]) -> str:
         idx = int(m.group(1))
         return vault[idx] if 0 <= idx < len(vault) else m.group(0)
 
-    # 兼容翻译引擎全角/半角括号或偶发插入空格
-    out = re.sub(r"[⟦\[\(]\s*[Kk]\s*(\d+)\s*[⟧\]\)]", _repl, translated)
-    return out
+    return re.sub(r"[⟦\[\(]\s*[Kk]\s*(\d+)\s*[⟧\]\)]", _repl, translated)
 
 
 def _call_gtx_single_batch(batch: list[str], sl: str, tl: str) -> list[str]:
@@ -185,7 +209,6 @@ def _call_gtx_single_batch(batch: list[str], sl: str, tl: str) -> list[str]:
     except Exception:
         pass
 
-    # 兜底：若合并分隔符偶发错位且条数大于 1，对半拆开重试确保 100% 对齐
     if len(batch) == 1:
         try:
             qs1 = urllib.parse.urlencode({"client": "gtx", "sl": sl, "tl": tl, "hl": tl, "dt": "t", "q": batch[0]})
@@ -204,11 +227,9 @@ def _call_gtx_single_batch(batch: list[str], sl: str, tl: str) -> list[str]:
 
 
 def translate_plain_list(texts: list[str], target_lang: str) -> list[str]:
-    """批量并发翻译纯文本列表，自动按源语言分桶并保留专有名词。"""
     tl = normalize_lang(target_lang)
     results = list(texts)
 
-    # 去重收集需要翻译的字符串，按 sl 分组 ("zh-CN" vs "auto")
     unique_jobs: dict[tuple[str, str], tuple[str, list[str]]] = {}
     index_to_key: dict[int, tuple[str, str]] = {}
 
@@ -230,7 +251,6 @@ def translate_plain_list(texts: list[str], target_lang: str) -> list[str]:
     if not unique_jobs:
         return results
 
-    # 按 sl 分组切块并发请求
     chunks: list[tuple[str, list[tuple[str, str]], list[str]]] = []
     for sl_group in ("zh-CN", "en", "auto"):
         keys_in_group = [k for k in unique_jobs if k[0] == sl_group]
@@ -271,6 +291,40 @@ def translate_plain_list(texts: list[str], target_lang: str) -> list[str]:
     return results
 
 
+def translate_items_list(items: list[dict[str, Any]], target_lang: str) -> list[dict[str, Any]]:
+    """对跨期搜索或周报精选卡片列表进行批量翻译。"""
+    tl = normalize_lang(target_lang)
+    if not items:
+        return []
+    out_items = copy.deepcopy(items)
+    pool: list[str] = []
+    slots: list[tuple[int, int, int, int, int]] = []
+    for it in out_items:
+        base = len(pool)
+        pool.extend(
+            [
+                str(it.get("title") or ""),
+                str(it.get("summary") or ""),
+                str(it.get("why_me") or ""),
+                str(it.get("source_badge") or ""),
+                str(it.get("track") or ""),
+            ]
+        )
+        slots.append((base, base + 1, base + 2, base + 3, base + 4))
+    tr = translate_plain_list(pool, tl)
+    for it, (i0, i1, i2, i3, i4) in zip(out_items, slots):
+        it["orig_title"] = it.get("title")
+        it["title"] = tr[i0]
+        it["summary"] = tr[i1]
+        if it.get("why_me"):
+            it["why_me"] = tr[i2]
+        if it.get("source_badge"):
+            it["source_badge"] = tr[i3]
+        if it.get("track"):
+            it["track"] = tr[i4]
+    return out_items
+
+
 # ---------------------------------------------------------------------------
 # HTML 正文双轨翻译器（保留原版内联样式、代码块、图片，同时生成译文版与双语对照版）
 # ---------------------------------------------------------------------------
@@ -284,8 +338,6 @@ MAX_ARTICLE_TRANSLATE_BLOCKS = 120
 
 
 class _DomBlockCollector(HTMLParser):
-    """扫描已清洗的安全富文本 HTML，定位所有最内层文本块，不动外层排版容器、图片与代码块。"""
-
     def __init__(self) -> None:
         super().__init__(convert_charrefs=False)
         self.tokens: list[tuple[str, str]] = []
@@ -333,7 +385,6 @@ class _DomBlockCollector(HTMLParser):
 
 
 def translate_article_html_pair(html_str: str, target_lang: str) -> tuple[str, str]:
-    """输入单份富文本或净读 HTML，返回 (仅看译文 HTML, 上下双语对照 HTML)。"""
     if not html_str or not html_str.strip():
         return html_str, html_str
 

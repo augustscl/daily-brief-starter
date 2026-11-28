@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""《每日新知》(Daily Brief Starter) — 多信源正文清洗与图片转码模块（零硬编码路径版）。
+"""《每日新知》(Daily Brief Starter v1.2) — 多信源正文清洗、GitHub README 原生渲染与图片转码模块。
 
-从 profile.json 动态读取允许读取的本地 Obsidian 库根目录，严防目录越界访问。
+支持：
+1. 本地 Obsidian 笔记原稿（含相对路径本地配图、表格、引用块）
+2. GitHub 开源仓库首页直读（自动拉取仓库统计指标与 README.md，补全相对路径架构图并转码 WebP）
+3. GitHub Gist 原稿直读
+4. 微信公众号 / 科技媒体专栏 HTML 清洗与 Shadow DOM 原版排版保留
 """
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ from html import escape, unescape
 from html.parser import HTMLParser
 import io
 import json
+import os
 from pathlib import Path
 import re
 from typing import Any
@@ -44,17 +49,42 @@ IGNORED_SUBTREE_TAGS = {"script", "style", "noscript", "iframe", "object", "embe
 INLINE_EAGER_IMAGE_LIMIT = 8
 MAX_SINGLE_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_HTML_BYTES = 6 * 1024 * 1024
+MAX_SANITIZED_CHARS = 95_000
 UA_DESKTOP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+
+GITHUB_NON_REPO_OWNERS = {
+    "orgs", "topics", "trending", "marketplace", "sponsors", "login",
+    "explore", "settings", "notifications", "features", "pricing", "about", "search",
+}
+GITHUB_SKIP_SUBPATHS = {"issues", "pulls", "pull", "releases", "discussions", "actions", "projects", "security", "pulse"}
+BADGE_HOST_PAT = re.compile(r"(shields\.io|badge\.fury\.io|badgen\.net|github\.com/[^/]+/[^/]+/actions/workflows/|codecov\.io|travis-ci|star-history\.com)", re.I)
 
 
 def get_allowed_vault_roots() -> list[Path]:
     profile = engine.load_profile()
     roots: list[Path] = []
+    seen: set[Path] = set()
     for v in profile.get("obsidian_vaults") or []:
         if isinstance(v, dict) and v.get("path"):
             p = Path(str(v["path"])).expanduser()
             if p.exists():
-                roots.append(p.resolve())
+                rp = p.resolve()
+                if rp not in seen:
+                    seen.add(rp)
+                    roots.append(rp)
+    inbox_str = str(profile.get("obsidian_inbox_file") or "").strip()
+    if inbox_str:
+        ip = Path(inbox_str).expanduser().resolve()
+        for parent in ip.parents:
+            if (parent / ".obsidian").is_dir():
+                if parent not in seen:
+                    seen.add(parent)
+                    roots.append(parent)
+                break
+        else:
+            if ip.parent.exists() and ip.parent not in seen:
+                seen.add(ip.parent)
+                roots.append(ip.parent)
     return roots
 
 
@@ -95,6 +125,8 @@ def transcode_image_bytes_to_data_uri(raw_bytes: bytes, max_width: int = 1040) -
 def fetch_remote_image_as_data_uri(url: str, max_width: int = 1040) -> str | None:
     if not url or not url.startswith(("https://", "http://")):
         return None
+    if BADGE_HOST_PAT.search(url) or url.lower().split("?")[0].endswith(".svg"):
+        return None
     req = urllib.request.Request(
         unescape(url).strip(),
         headers={"User-Agent": UA_DESKTOP, "Accept": "image/webp,image/apng,image/*,*/*;q=0.8"},
@@ -130,6 +162,8 @@ class _SubtreeSanitizer(HTMLParser):
         self.ignored_depth = 0
         self.rich_out: list[str] = []
         self.clean_out: list[str] = []
+        self.char_budget = 0
+        self.truncated = False
         self.image_urls: list[str] = []
         self.toc: list[dict[str, Any]] = []
         self._heading_tag: str | None = None
@@ -158,6 +192,8 @@ class _SubtreeSanitizer(HTMLParser):
             return
         if tag not in VOID_TAGS:
             self.capture_depth += 1
+        if self.truncated:
+            return
         if tag in IGNORED_SUBTREE_TAGS or self.ignored_depth > 0:
             if tag not in VOID_TAGS:
                 self.ignored_depth += 1
@@ -220,8 +256,14 @@ class _SubtreeSanitizer(HTMLParser):
         self.capture_depth -= 1
         if self.capture_depth <= 0:
             self.capturing = False
+            if self.truncated:
+                notice = '<p><em>（长文档后续历史段落已折叠，可点右上角「浏览器打开」查看完整全集）</em></p>'
+                self.rich_out.append(notice)
+                self.clean_out.append(notice)
             self.rich_out.append("</div>")
             self.clean_out.append("</div>")
+            return
+        if self.truncated:
             return
         if self._heading_tag == tag and self._heading_buf:
             sec_id = self._heading_buf[0]
@@ -235,10 +277,13 @@ class _SubtreeSanitizer(HTMLParser):
             self.clean_out.append(f"</{tag}>")
         elif tag in {"section", "div"}:
             self.clean_out.append("</div>")
+        if self.char_budget > MAX_SANITIZED_CHARS and tag in ("p", "section", "div", "ul", "pre"):
+            self.truncated = True
 
     def handle_data(self, data: str) -> None:
-        if not self.capturing or self.ignored_depth > 0:
+        if not self.capturing or self.ignored_depth > 0 or self.truncated:
             return
+        self.char_budget += len(data)
         esc = escape(data)
         self.rich_out.append(esc)
         self.clean_out.append(esc)
@@ -282,22 +327,95 @@ def _hydrate_images(rich_html: str, clean_html: str, image_urls: list[str]) -> t
     return rich_html, clean_html, lazy_list
 
 
-def _inline_md(text: str, md_dir: Path | None = None, vault_root: Path | None = None) -> str:
+def _resolve_md_image_url(
+    target: str,
+    md_dir: Path | None = None,
+    vault_root: Path | None = None,
+    remote_base_url: str | None = None,
+    repo_html_prefix: str | None = None,
+) -> str | None:
+    if not target:
+        return None
+    t = target.strip()
+    if repo_html_prefix and t.startswith(repo_html_prefix):
+        # Convert https://github.com/owner/repo/blob/branch/path -> raw.githubusercontent.com
+        t = re.sub(
+            r"^https://github\.com/([^/]+)/([^/]+)/(?:blob|raw)/([^/]+)/(.+)$",
+            r"https://raw.githubusercontent.com/\1/\2/\3/\4",
+            t,
+        )
+    if not t.startswith(("https://", "http://", "data:")) and remote_base_url:
+        t = urllib.parse.urljoin(remote_base_url, t.lstrip("/"))
+    if t.startswith(("https://", "http://")):
+        if BADGE_HOST_PAT.search(t) or t.lower().split("?")[0].endswith(".svg"):
+            return "__SKIP_BADGE__"
+        return fetch_remote_image_as_data_uri(t)
+    if md_dir and vault_root:
+        return local_image_as_data_uri(md_dir / t, vault_root)
+    return None
+
+
+def _inline_md(
+    text: str,
+    md_dir: Path | None = None,
+    vault_root: Path | None = None,
+    remote_base_url: str | None = None,
+    repo_html_prefix: str | None = None,
+    img_counter: list[int] | None = None,
+) -> str:
     code_slots: list[str] = []
+
     def save_code(m: re.Match[str]) -> str:
         code_slots.append(f"<code>{escape(m.group(1))}</code>")
         return f"@@INLINE_CODE_{len(code_slots) - 1}@@"
+
     s = re.sub(r"`([^`\n]+)`", save_code, text)
 
     img_slots: list[str] = []
-    def save_img(m: re.Match[str]) -> str:
-        alt = escape(m.group(1) or "", quote=True)
-        target = urllib.parse.unquote((m.group(2) or m.group(3) or "").strip())
-        uri = fetch_remote_image_as_data_uri(target) if target.startswith(("https://", "http://")) else (
-            local_image_as_data_uri(md_dir / target, vault_root) if (md_dir and vault_root and target) else None
-        )
-        img_slots.append(f'<figure class="md-figure"><img src="{uri}" alt="{alt}" /></figure>' if uri else f'<span class="md-missing-img">[配图：{alt or escape(Path(target).name)}]</span>')
+
+    def _register_img(alt_raw: str, url_raw: str) -> str:
+        alt = escape(alt_raw or "", quote=True)
+        target = urllib.parse.unquote(url_raw.strip())
+        if BADGE_HOST_PAT.search(target) or target.lower().split("?")[0].endswith(".svg"):
+            img_slots.append(f'<span class="wiki-chip">{alt}</span>' if alt else "")
+            return f"@@INLINE_IMG_{len(img_slots) - 1}@@"
+        if img_counter is not None and img_counter[0] >= INLINE_EAGER_IMAGE_LIMIT:
+            img_slots.append(f'<span class="md-missing-img">[配图：{alt or escape(Path(target).name)}]</span>')
+            return f"@@INLINE_IMG_{len(img_slots) - 1}@@"
+        uri = _resolve_md_image_url(target, md_dir, vault_root, remote_base_url, repo_html_prefix)
+        if uri == "__SKIP_BADGE__":
+            img_slots.append("")
+        elif uri:
+            if img_counter is not None:
+                img_counter[0] += 1
+            img_slots.append(f'<figure class="md-figure"><img src="{uri}" alt="{alt}" /></figure>')
+        else:
+            img_slots.append(f'<span class="md-missing-img">[配图：{alt or escape(Path(target).name)}]</span>' if alt else "")
         return f"@@INLINE_IMG_{len(img_slots) - 1}@@"
+
+    # Support HTML <img src="..." alt="..."> inside GitHub READMEs
+    def save_html_img(m: re.Match[str]) -> str:
+        tag_txt = m.group(0)
+        m_src = re.search(r'\bsrc=["\']([^"\']+)["\']', tag_txt, flags=re.I)
+        if not m_src:
+            return ""
+        m_alt = re.search(r'\balt=["\']([^"\']*)["\']', tag_txt, flags=re.I)
+        return _register_img(m_alt.group(1) if m_alt else "", m_src.group(1))
+
+    s = re.sub(r"<img\b[^>]*>", save_html_img, s, flags=re.I)
+    # Strip remaining benign layout HTML wrappers common in READMEs (<p align="center">, <div>, <br>, etc.)
+    s = re.sub(r"</?(?:p|div|span|center|picture|source|details|summary|sup|sub|kbd)\b[^>]*>", " ", s, flags=re.I)
+    s = re.sub(r"<br\s*/?>", " ", s, flags=re.I)
+
+    def save_img(m: re.Match[str]) -> str:
+        return _register_img(m.group(1) or "", m.group(2) or m.group(3) or "")
+
+    # Also unwrap linked badges [![alt](badge_img)](link) cleanly
+    s = re.sub(
+        r"\[\s*!\[([^\]\n]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))[^\n)]*\)\s*\]\([^)]*\)",
+        save_img,
+        s,
+    )
     s = re.sub(r"!\[([^\]\n]*)\]\(\s*(?:<([^>]+)>|([^\s)]+))[^\n)]*\)", save_img, s)
 
     def save_wiki(m: re.Match[str]) -> str:
@@ -305,15 +423,20 @@ def _inline_md(text: str, md_dir: Path | None = None, vault_root: Path | None = 
         label = inner.split("|", 1)[1] if "|" in inner else Path(inner).name
         img_slots.append(f'<span class="wiki-chip">[[{escape(label.strip())}]]</span>')
         return f"@@INLINE_IMG_{len(img_slots) - 1}@@"
+
     s = re.sub(r"\[\[([^\]]+)\]\]", save_wiki, s)
 
     def save_link(m: re.Match[str]) -> str:
-        label = escape(m.group(1))
+        raw_lbl = m.group(1)
+        label = raw_lbl if "@@INLINE_" in raw_lbl else escape(raw_lbl)
         href = (m.group(2) or m.group(3) or "").strip()
+        if not href.startswith(("https://", "http://", "obsidian://", "#")) and repo_html_prefix:
+            href = urllib.parse.urljoin(repo_html_prefix + "/", href.lstrip("/"))
         if href.startswith(("https://", "http://", "obsidian://")):
             img_slots.append(f'<a href="{escape(href, quote=True)}" data-ext-link="1">{label}</a>')
             return f"@@INLINE_IMG_{len(img_slots) - 1}@@"
         return label
+
     s = re.sub(r"\[([^\]]+)\]\(\s*(?:<([^>]+)>|([^\s)]+))\s*\)", save_link, s)
 
     s = escape(s)
@@ -325,20 +448,45 @@ def _inline_md(text: str, md_dir: Path | None = None, vault_root: Path | None = 
     return s
 
 
-def render_markdown_document(md_text: str, md_dir: Path | None = None, vault_root: Path | None = None, strip_first_h1: bool = True) -> tuple[str, list[dict[str, Any]]]:
+def render_markdown_document(
+    md_text: str,
+    md_dir: Path | None = None,
+    vault_root: Path | None = None,
+    strip_first_h1: bool = True,
+    remote_base_url: str | None = None,
+    repo_html_prefix: str | None = None,
+    preamble_html: str = "",
+) -> tuple[str, list[dict[str, Any]]]:
     if md_text.startswith("---\n"):
         end = md_text.find("\n---\n", 4)
         if end != -1:
             md_text = md_text[end + 5 :]
     md_text = re.sub(r"<!--.*?-->", "", md_text, flags=re.S)
-    lines = md_text.splitlines()
+    lines = md_text.splitlines()[:1200]
     out: list[str] = ['<div class="obsidian-note-body">']
+    if preamble_html:
+        out.append(preamble_html)
     toc: list[dict[str, Any]] = []
+    img_counter = [0]
     i, skipped_h1 = 0, False
+
+    def _inl(txt: str) -> str:
+        return _inline_md(
+            txt,
+            md_dir=md_dir,
+            vault_root=vault_root,
+            remote_base_url=remote_base_url,
+            repo_html_prefix=repo_html_prefix,
+            img_counter=img_counter,
+        )
 
     while i < len(lines):
         stripped = lines[i].strip()
-        if not stripped:
+        if not stripped or re.match(r"^</?(?:div|p|center|details|summary)[^>]*>$", stripped, flags=re.I):
+            i += 1
+            continue
+        if re.match(r"^[-*_]{3,}$", stripped):
+            out.append("<hr />")
             i += 1
             continue
         if stripped.startswith("```"):
@@ -349,40 +497,185 @@ def render_markdown_document(md_text: str, md_dir: Path | None = None, vault_roo
                 buf.append(lines[i])
                 i += 1
             i += 1
-            out.append(f'<div class="code-block-wrap">{f"<div class=\"code-lang\">{lang}</div>" if lang else ""}<pre><code>{escape(chr(10).join(buf))}</code></pre></div>')
+            out.append(
+                f'<div class="code-block-wrap">{f"<div class=\"code-lang\">{lang}</div>" if lang else ""}'
+                f"<pre><code>{escape(chr(10).join(buf))}</code></pre></div>"
+            )
             continue
         m_h = re.match(r"^(#{1,5})\s+(.+)$", stripped)
         if m_h:
-            lvl, raw_t = len(m_h.group(1)), m_h.group(2).strip()
+            lvl, raw_t = len(m_h.group(1)), re.sub(r"\s+#+\s*$", "", m_h.group(2).strip())
+            clean_h_txt = re.sub(r"<[^>]+>|[#*`\[\]]", "", raw_t).strip()
             if lvl == 1 and strip_first_h1 and not skipped_h1:
                 skipped_h1 = True
                 i += 1
                 continue
             sec_id = f"sec-{len(toc) + 1}"
-            if lvl <= 3:
-                toc.append({"id": sec_id, "level": lvl, "text": re.sub(r"[#*`\[\]]", "", raw_t)[:60]})
-            out.append(f'<h{lvl} id="{sec_id}">{_inline_md(raw_t, md_dir, vault_root)}</h{lvl}>')
+            if lvl <= 3 and clean_h_txt:
+                toc.append({"id": sec_id, "level": lvl, "text": clean_h_txt[:60]})
+            out.append(f'<h{lvl} id="{sec_id}">{_inl(raw_t)}</h{lvl}>')
             i += 1
+            continue
+        # Markdown Table
+        if "|" in stripped and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:|-]+\|[\s:|-]+\|?\s*$", lines[i + 1]):
+            headers = [c.strip() for c in stripped.strip("|").split("|")]
+            i += 2
+            rows_html: list[str] = []
+            while i < len(lines) and "|" in lines[i] and lines[i].strip():
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                tds = "".join(f"<td>{_inl(c)}</td>" for c in cells[: len(headers)])
+                rows_html.append(f"<tr>{tds}</tr>")
+                i += 1
+            ths = "".join(f"<th>{_inl(h)}</th>" for h in headers)
+            out.append(f'<div class="table-scroll"><table><thead><tr>{ths}</tr></thead><tbody>{"".join(rows_html)}</tbody></table></div>')
             continue
         if stripped.startswith(">"):
             q_lines: list[str] = []
             while i < len(lines) and lines[i].strip().startswith(">"):
                 q_lines.append(re.sub(r"^\s*>\s?", "", lines[i]))
                 i += 1
-            out.append(f"<blockquote>{'<br />'.join(_inline_md(x, md_dir, vault_root) for x in q_lines)}</blockquote>")
+            out.append(f"<blockquote>{'<br />'.join(_inl(x) for x in q_lines if x.strip())}</blockquote>")
             continue
         if re.match(r"^[-*+]\s+", stripped):
             lis: list[str] = []
             while i < len(lines) and re.match(r"^\s*[-*+]\s+", lines[i]):
-                lis.append(f"<li>{_inline_md(re.sub(r'^\\s*[-*+]\\s+', '', lines[i]).strip(), md_dir, vault_root)}</li>")
+                lis.append(f"<li>{_inl(re.sub(r'^\\s*[-*+]\\s+', '', lines[i]).strip())}</li>")
                 i += 1
             out.append(f"<ul>{''.join(lis)}</ul>")
             continue
-        out.append(f"<p>{_inline_md(stripped, md_dir, vault_root)}</p>")
+        if re.match(r"^\d+\.\s+", stripped):
+            olis: list[str] = []
+            while i < len(lines) and re.match(r"^\s*\d+\.\s+", lines[i]):
+                olis.append(f"<li>{_inl(re.sub(r'^\\s*\\d+\\.\\s+', '', lines[i]).strip())}</li>")
+                i += 1
+            out.append(f"<ol>{''.join(olis)}</ol>")
+            continue
+        rendered_p = _inl(stripped).strip()
+        if rendered_p:
+            out.append(f"<p>{rendered_p}</p>")
         i += 1
 
     out.append("</div>")
     return "\n".join(out), toc
+
+
+def _try_read_github_repo(url: str, item: dict[str, Any]) -> dict[str, Any] | None:
+    """识别 GitHub 仓库链接，原生拉取仓库指标与 README.md 并补全相对配图。"""
+    parsed = urllib.parse.urlsplit(url)
+    parts = [p for p in parsed.path.strip("/").split("/") if p]
+    if len(parts) < 2:
+        return None
+    owner, repo = parts[0], re.sub(r"\.git$", "", parts[1])
+    if owner.lower() in GITHUB_NON_REPO_OWNERS:
+        return None
+    if len(parts) >= 3 and parts[2].lower() in GITHUB_SKIP_SUBPATHS:
+        return None
+
+    ref = "HEAD"
+    subdir = ""
+    md_file_override = ""
+    if len(parts) >= 4 and parts[2] in ("tree", "blob"):
+        ref = parts[3]
+        rest = "/".join(parts[4:])
+        if parts[2] == "blob" and rest.lower().endswith((".md", ".markdown")):
+            md_file_override = rest
+            subdir = str(Path(rest).parent) if "/" in rest else ""
+        elif parts[2] == "tree":
+            subdir = rest
+
+    headers = {"User-Agent": UA_DESKTOP, "Accept": "application/vnd.github+json"}
+    gh_tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if gh_tok:
+        headers["Authorization"] = f"Bearer {gh_tok}"
+
+    meta_info: dict[str, Any] = {}
+    try:
+        api_req = urllib.request.Request(f"https://api.github.com/repos/{owner}/{repo}", headers=headers)
+        with urllib.request.urlopen(api_req, timeout=4.5) as resp:
+            meta_info = json.loads(resp.read().decode("utf-8"))
+        if ref == "HEAD" and meta_info.get("default_branch"):
+            ref = str(meta_info["default_branch"])
+    except Exception:
+        pass
+
+    candidate_files = (
+        [md_file_override]
+        if md_file_override
+        else [
+            f"{subdir + '/' if subdir else ''}README.md",
+            f"{subdir + '/' if subdir else ''}readme.md",
+            f"{subdir + '/' if subdir else ''}README_CN.md",
+            "README.md",
+        ]
+    )
+
+    raw_md = ""
+    used_file = "README.md"
+    for rel_f in candidate_files:
+        raw_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{rel_f.lstrip('/')}"
+        try:
+            r_req = urllib.request.Request(raw_url, headers={"User-Agent": UA_DESKTOP})
+            with urllib.request.urlopen(r_req, timeout=6.5) as r_resp:
+                if r_resp.status == 200:
+                    raw_md = r_resp.read(1200 * 1024).decode("utf-8", errors="replace")
+                    used_file = rel_f
+                    break
+        except Exception:
+            continue
+
+    if not raw_md.strip():
+        return None
+
+    file_parent = str(Path(used_file).parent).strip(".")
+    raw_base = f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/" + (f"{file_parent.strip('/')}/" if file_parent else "")
+    repo_blob_base = f"https://github.com/{owner}/{repo}/blob/{ref}" + (f"/{file_parent.strip('/')}" if file_parent else "")
+
+    stars = meta_info.get("stargazers_count")
+    forks = meta_info.get("forks_count")
+    lang = meta_info.get("language") or ""
+    lic = ((meta_info.get("license") or {}).get("spdx_id") or "") if isinstance(meta_info.get("license"), dict) else ""
+    desc = str(meta_info.get("description") or "").strip()
+    topics = [str(t) for t in (meta_info.get("topics") or [])[:6] if str(t)]
+
+    stat_pills: list[str] = [f"<strong>{escape(owner)}/{escape(repo)}</strong>"]
+    if isinstance(stars, int):
+        stat_pills.append(f"★ {stars:,} Stars")
+    if isinstance(forks, int):
+        stat_pills.append(f"⑂ {forks:,} Forks")
+    if lang:
+        stat_pills.append(f"语言：{escape(lang)}")
+    if lic and lic != "NOASSERTION":
+        stat_pills.append(f"协议：{escape(lic)}")
+    topic_html = "".join(f'<span class="wiki-chip">#{escape(tp)}</span> ' for tp in topics)
+    preamble = (
+        '<div class="obs-callout">'
+        f'<div class="callout-title">{" · ".join(stat_pills)}</div>'
+        f'{f"<div class=\"callout-body\">{escape(desc)}</div>" if desc else ""}'
+        f'{f"<div style=\"margin-top:6px;\">{topic_html}</div>" if topic_html else ""}'
+        "</div>"
+    )
+
+    html_doc, toc = render_markdown_document(
+        raw_md,
+        strip_first_h1=True,
+        remote_base_url=raw_base,
+        repo_html_prefix=repo_blob_base,
+        preamble_html=preamble,
+    )
+    return {
+        "ok": True,
+        "style_kind": "github_repo",
+        "style_label": f"GitHub 开源仓库 · {owner}/{repo}",
+        "title": item.get("title") or f"{owner}/{repo}",
+        "author": f"@{owner}",
+        "published_at": str(meta_info.get("pushed_at") or item.get("published_at") or "")[:10],
+        "original_html": html_doc,
+        "clean_html": html_doc,
+        "toc": toc,
+        "lazy_images": [],
+        "source_url": f"https://github.com/{owner}/{repo}",
+        "obsidian_url": "",
+    }
 
 
 def _fallback_card(item: dict[str, Any], reason: str) -> dict[str, Any]:
@@ -407,7 +700,7 @@ def _fallback_card(item: dict[str, Any], reason: str) -> dict[str, Any]:
 
 
 def read_article_for_item(item: dict[str, Any], data_dir: Path, force_refresh: bool = False) -> dict[str, Any]:
-    cache_key = hashlib.sha1(f"v1:{item.get('id')}:{item.get('local_path')}:{item.get('url')}".encode("utf-8")).hexdigest()[:16]
+    cache_key = hashlib.sha1(f"v12:{item.get('id')}:{item.get('local_path')}:{item.get('url')}".encode("utf-8")).hexdigest()[:16]
     cache_path = data_dir / "article_cache" / f"{cache_key}.json"
     if not force_refresh and cache_path.exists():
         cached = engine.load_json(cache_path, None)
@@ -447,6 +740,12 @@ def read_article_for_item(item: dict[str, Any], data_dir: Path, force_refresh: b
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
     if host in {"x.com", "www.x.com", "twitter.com"}:
         return _fallback_card(item, "X 平台单条推文需登录态访问，已展示核心摘要，点右上角可在系统浏览器打开原帖。")
+
+    if host in {"github.com", "www.github.com"}:
+        gh_res = _try_read_github_repo(url, item)
+        if gh_res is not None:
+            engine.save_json_atomic(cache_path, gh_res)
+            return gh_res
 
     if host == "gist.github.com":
         m = re.search(r"gist\.github\.com/([^/]+)/([0-9a-fA-F]+)", url)
