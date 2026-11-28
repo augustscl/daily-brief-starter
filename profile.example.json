@@ -1,0 +1,156 @@
+{
+  "brand_title": "每日新知",
+  "brand_subtitle": "本地知识库 · 全网热讯 · 个人内参",
+  "masthead_kicker": "个人 AI 与行业实操内参",
+  "schedule_time": "11:00",
+  "lookback_hours": 32,
+  "max_total_items": 30,
+  "obsidian_vaults": [
+    {
+      "enabled": false,
+      "name": "行业精选库",
+      "path": "~/Documents/MyObsidianVault",
+      "daily_log_subdir": "",
+      "notes_subdir": "",
+      "exclude_content_types": [
+        "工作会议",
+        "商务洽谈",
+        "内部周会"
+      ],
+      "exclude_keywords": [
+        "商务报价",
+        "合同草稿",
+        "内部纪要"
+      ]
+    }
+  ],
+  "ima": {
+    "enabled": false,
+    "knowledge_base_name": "我的个人知识库",
+    "root_only": true,
+    "max_items": 15,
+    "api_module_path": ""
+  },
+  "enable_hacker_news": true,
+  "rss_sources": [
+    {
+      "id": "openai-news",
+      "name": "OpenAI 官方",
+      "url": "https://openai.com/news/rss.xml",
+      "tier": "T1",
+      "lang": "en",
+      "limit": 5
+    },
+    {
+      "id": "deepmind-blog",
+      "name": "Google DeepMind",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "tier": "T1",
+      "lang": "en",
+      "limit": 5
+    },
+    {
+      "id": "huggingface-blog",
+      "name": "Hugging Face",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "tier": "T1",
+      "lang": "en",
+      "limit": 5
+    },
+    {
+      "id": "claude-code-releases",
+      "name": "Claude Code Releases",
+      "url": "https://github.com/anthropics/claude-code/releases.atom",
+      "tier": "T1",
+      "lang": "en",
+      "limit": 3
+    },
+    {
+      "id": "jiqizhixin",
+      "name": "机器之心",
+      "url": "https://www.jiqizhixin.com/rss",
+      "tier": "T1",
+      "lang": "zh",
+      "limit": 6
+    },
+    {
+      "id": "qbitai",
+      "name": "量子位",
+      "url": "https://www.qbitai.com/feed",
+      "tier": "T1",
+      "lang": "zh",
+      "limit": 6
+    },
+    {
+      "id": "geekpark",
+      "name": "极客公园",
+      "url": "https://www.geekpark.net/rss",
+      "tier": "T2",
+      "lang": "zh",
+      "limit": 5
+    }
+  ],
+  "tracks": [
+    {
+      "track": "Skill与智能体",
+      "weight": 26,
+      "keywords": [
+        "skill", "skills", "mcp", "antigravity", "claude code", "codex",
+        "agent", "subagent", "智能体", "个人助理", "工作流", "workflow",
+        "插件", "自动化", "cursor"
+      ],
+      "why_templates": [
+        "可参考其结构拆进你自己的 Agent Skills 或本地自动化工作流。",
+        "与智能体工具链直接相关，适合抽空做一次最小原型验证。"
+      ]
+    },
+    {
+      "track": "商业变现与落地",
+      "weight": 24,
+      "keywords": [
+        "企业ai", "企业落地", "获客", "变现", "成交", "交付", "客单",
+        "私域", "咨询", "转型", "商业化", "roi", "课程", "陪跑", "saas"
+      ],
+      "why_templates": [
+        "包含具体获客或交付算账细节，可对照优化手头产品与服务报价。",
+        "属于可复用的商业落地样本，值得归档留作案例参考。"
+      ]
+    },
+    {
+      "track": "内容创作与知识库",
+      "weight": 22,
+      "keywords": [
+        "obsidian", "知识库", "第二大脑", "wiki", "rag", "公众号",
+        "短视频", "小红书", "口播", "选题", "写作", "海报", "ppt",
+        "生图", "生视频", "seedance", "sora", "veo", "剪辑", "排版"
+      ],
+      "why_templates": [
+        "贴合日常图文视频生产与本地知识库整理链路，可拿来做实测对比。",
+        "适合作为近期内容选题切口或素材补充。"
+      ]
+    },
+    {
+      "track": "前沿模型与行业",
+      "weight": 16,
+      "keywords": [
+        "openai", "deepmind", "gemini", "claude", "anthropic", "deepseek",
+        "gpt", "qwen", "千问", "豆包", "kimi", "开源", "模型", "推理",
+        "benchmark", "评测", "多模态"
+      ],
+      "why_templates": [
+        "头部厂商或开源社区关键动作，建议留意后续 API 与工具侧可用性。",
+        "行业重要风向变化，可按需点开右侧阅读器查看一手细节。"
+      ]
+    }
+  ],
+  "promo_skip_words": [
+    "速戳报名",
+    "报名从速",
+    "嘉宾来袭",
+    "大会报名",
+    "直播预约",
+    "倒计时",
+    "诚邀参会",
+    "购票通道"
+  ]
+}

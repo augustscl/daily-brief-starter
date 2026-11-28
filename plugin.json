@@ -1,0 +1,12 @@
+{
+  "name": "daily-brief",
+  "displayName": "每日新知",
+  "version": "1.0.0",
+  "description": "个人定制 AI 与行业实操内参：每日定时扫描本地 Obsidian 知识库与全网热门资讯，按个人相关度排序并支持客户端内分屏原版阅读。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开每日新知查看今日内参",
+    "用 daily-brief-curator 扫描信源并生成今日《每日新知》",
+    "总结本期《每日新知》里 S 级强相关的核心信号"
+  ]
+}
