@@ -373,8 +373,49 @@
     .notice-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--well);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11.5px;
+      font-weight: 550;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .lang-btn:hover:not(:disabled) {
+      color: var(--ink);
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 650;
+    }
+
+    html[data-theme="dark"] .lang-btn.active {
+      color: #091315;
+    }
+
+    .lang-switch.is-busy {
+      opacity: 0.65;
+      pointer-events: none;
     }
 
     .ghost-btn, .regen-btn {

@@ -4,9 +4,285 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 
+const LANG_OPTIONS = [
+  ['zh-CN', '简中'],
+  ['zh-TW', '繁中'],
+  ['ja', '日本語'],
+  ['ko', '한국어'],
+];
+
+const I18N = {
+  'zh-CN': {
+    allSelected: '今日全部精选',
+    tierSMust: 'S 级强相关必看',
+    savedInIssue: '★ 本期收藏',
+    archiveLabel: '往期归档',
+    archiveEmpty: '暂无归档记录',
+    channelStatus: '信源通道状态',
+    autoPublishAt: (t) => `每天 ${t} 自动出刊`,
+    railBtn: '☰ 往期',
+    topNotice: '点任意标题在右侧直接展开正文 · 顶栏可一键切换简/繁/日/韩四语阅读。',
+    themeLight: '☀ 暖纸',
+    themeDark: '☾ 深色',
+    regenBusy: '↻ 扫描中…',
+    regenBtn: '↻ 重新生成',
+    translating: '正在切换语言…',
+    issuePrefix: (n, k) => `第 ${n} 期 · ${k}`,
+    issueStats: (cnt, mins) => `共 ${cnt} 篇（约 ${mins} 分钟）`,
+    archiveStat: (cnt, mins) => `${cnt} 篇 · 约 ${mins} 分钟`,
+    digestKicker: '今日综述 · 核心信号',
+    tabAll: (n) => `全部 (${n})`,
+    tabTierS: (n) => `S级 (${n})`,
+    tabUnread: (n) => `未读 (${n})`,
+    allTracks: '全部方向',
+    searchPlaceholder: '搜标题、摘要、与我何干…',
+    viewRanked: '相关度榜',
+    viewGrouped: '按板块',
+    sectionCount: (n) => `${n} 篇`,
+    scoreTitle: (s) => `个人相关度评分 ${s}/100`,
+    readBadge: '已读',
+    minutes: (m) => `${m} 分钟`,
+    savedBtn: '★ 已藏',
+    saveBtn: '☆ 收藏',
+    attachBtn: '+ 对话',
+    attachTitle: '作为上下文附入当前对话',
+    whyLabel: '与我何干',
+    readInline: '📖 客户端内精读',
+    openWeb: '↗ 原网页',
+    openObsidian: '◈ 在 Obsidian 打开',
+    markUnread: '标为未读',
+    markRead: '标为已读',
+    clusterLabel: '同事件交叉信源：',
+    loadingStream: '正在加载《每日新知》内参流…',
+    emptyEdition: '尚未生成今日刊次。',
+    buildNowBtn: '立即扫描信源成刊',
+    emptyFilter: '当前筛选条件下没有匹配的条目。',
+    clearFilterBtn: (n) => `清除筛选查看全部 (${n} 篇)`,
+    closeReader: '✕ 收起',
+    expandFull: '⤢ 拉满全宽',
+    restoreSplit: '⤡ 恢复分屏',
+    prevArt: '↑ 上一篇',
+    nextArt: '↓ 下一篇',
+    modeTrans: '仅看译文',
+    modeBilingual: '双语对照',
+    modeRaw: '看原文',
+    styleOrigin: '原版排版',
+    styleClean: '暖纸净读',
+    openBrowser: '↗ 浏览器打开',
+    loadingArticle: '正在提取排版与多语种内容…',
+    authorLabel: '作者 / 来源：',
+    pubLabel: '发布：',
+    tocLabel: '章节速跳：',
+    toastRegenStart: '正在重新扫描信源并计算相关度…',
+    toastRegenDone: (n) => `已刷新本期（共 ${n} 条精选信号）`,
+    toastAttached: '已附入当前对话输入框上方',
+    toastLangSwitched: (label) => `已切换为 ${label}`,
+  },
+  'zh-TW': {
+    allSelected: '今日全部精選',
+    tierSMust: 'S 級強相關必看',
+    savedInIssue: '★ 本期收藏',
+    archiveLabel: '往期歸檔',
+    archiveEmpty: '暫無歸檔記錄',
+    channelStatus: '信源通道狀態',
+    autoPublishAt: (t) => `每天 ${t} 自動出刊`,
+    railBtn: '☰ 往期',
+    topNotice: '點任意標題在右側直接展開正文 · 頂欄可一鍵切換簡/繁/日/韓四語閱讀。',
+    themeLight: '☀ 暖紙',
+    themeDark: '☾ 深色',
+    regenBusy: '↻ 掃描中…',
+    regenBtn: '↻ 重新產生',
+    translating: '正在切換語言…',
+    issuePrefix: (n, k) => `第 ${n} 期 · ${k}`,
+    issueStats: (cnt, mins) => `共 ${cnt} 篇（約 ${mins} 分鐘）`,
+    archiveStat: (cnt, mins) => `${cnt} 篇 · 約 ${mins} 分鐘`,
+    digestKicker: '今日綜述 · 核心訊號',
+    tabAll: (n) => `全部 (${n})`,
+    tabTierS: (n) => `S級 (${n})`,
+    tabUnread: (n) => `未讀 (${n})`,
+    allTracks: '全部方向',
+    searchPlaceholder: '搜標題、摘要、與我何干…',
+    viewRanked: '相關度榜',
+    viewGrouped: '按板塊',
+    sectionCount: (n) => `${n} 篇`,
+    scoreTitle: (s) => `個人相關度評分 ${s}/100`,
+    readBadge: '已讀',
+    minutes: (m) => `${m} 分鐘`,
+    savedBtn: '★ 已藏',
+    saveBtn: '☆ 收藏',
+    attachBtn: '+ 對話',
+    attachTitle: '作為上下文附入目前對話',
+    whyLabel: '與我何干',
+    readInline: '📖 用戶端內精讀',
+    openWeb: '↗ 原網頁',
+    openObsidian: '◈ 在 Obsidian 開啟',
+    markUnread: '標為未讀',
+    markRead: '標為已讀',
+    clusterLabel: '同事件交叉信源：',
+    loadingStream: '正在載入《每日新知》內參流…',
+    emptyEdition: '尚未產生今日刊次。',
+    buildNowBtn: '立即掃描信源成刊',
+    emptyFilter: '目前篩選條件下沒有符合的條目。',
+    clearFilterBtn: (n) => `清除篩選查看全部 (${n} 篇)`,
+    closeReader: '✕ 收起',
+    expandFull: '⤢ 拉滿全寬',
+    restoreSplit: '⤡ 恢復分屏',
+    prevArt: '↑ 上一篇',
+    nextArt: '↓ 下一篇',
+    modeTrans: '僅看譯文',
+    modeBilingual: '雙語對照',
+    modeRaw: '看原文',
+    styleOrigin: '原版排版',
+    styleClean: '暖紙淨讀',
+    openBrowser: '↗ 瀏覽器開啟',
+    loadingArticle: '正在提取排版與多語種內容…',
+    authorLabel: '作者 / 來源：',
+    pubLabel: '發佈：',
+    tocLabel: '章節速跳：',
+    toastRegenStart: '正在重新掃描信源並計算相關度…',
+    toastRegenDone: (n) => `已重新整理本期（共 ${n} 條精選訊號）`,
+    toastAttached: '已附入目前對話輸入框上方',
+    toastLangSwitched: (label) => `已切換為 ${label}`,
+  },
+  ja: {
+    allSelected: '本日の全厳選',
+    tierSMust: 'Sランク必読',
+    savedInIssue: '★ 保存済み',
+    archiveLabel: 'バックナンバー',
+    archiveEmpty: 'アーカイブなし',
+    channelStatus: 'ソース接続状況',
+    autoPublishAt: (t) => `毎日 ${t} 自動発行`,
+    railBtn: '☰ 過去号',
+    topNotice: 'タイトルをクリックして右側に本文を展開 · 上部バーで4言語（簡/繁/日/韓）切替に対応。',
+    themeLight: '☀ ライト',
+    themeDark: '☾ ダーク',
+    regenBusy: '↻ スキャン中…',
+    regenBtn: '↻ 再生成',
+    translating: '言語を切替中…',
+    issuePrefix: (n, k) => `第 ${n} 号 · ${k}`,
+    issueStats: (cnt, mins) => `全 ${cnt} 本（約 ${mins} 分）`,
+    archiveStat: (cnt, mins) => `${cnt} 本 · 約 ${mins} 分`,
+    digestKicker: '本日の総括 · コアシグナル',
+    tabAll: (n) => `すべて (${n})`,
+    tabTierS: (n) => `Sランク (${n})`,
+    tabUnread: (n) => `未読 (${n})`,
+    allTracks: '全分野',
+    searchPlaceholder: 'タイトル・要約・示唆を検索…',
+    viewRanked: '関連度順',
+    viewGrouped: '分野別',
+    sectionCount: (n) => `${n} 本`,
+    scoreTitle: (s) => `関連度スコア ${s}/100`,
+    readBadge: '既読',
+    minutes: (m) => `${m} 分`,
+    savedBtn: '★ 保存済',
+    saveBtn: '☆ 保存',
+    attachBtn: '+ チャット',
+    attachTitle: '現在の会話コンテキストに添付',
+    whyLabel: '自分への示唆',
+    readInline: '📖 アプリ内で精読',
+    openWeb: '↗ 元ページ',
+    openObsidian: '◈ Obsidianで開く',
+    markUnread: '未読に戻す',
+    markRead: '既読にする',
+    clusterLabel: '関連ソース：',
+    loadingStream: '『毎日新知』を読み込み中…',
+    emptyEdition: '本日の号はまだ生成されていません。',
+    buildNowBtn: '今すぐスキャンして発行',
+    emptyFilter: '条件に一致する記事がありません。',
+    clearFilterBtn: (n) => `フィルタ解除 (${n} 本)`,
+    closeReader: '✕ 閉じる',
+    expandFull: '⤢ 全幅表示',
+    restoreSplit: '⤡ 分割に戻す',
+    prevArt: '↑ 前の記事',
+    nextArt: '↓ 次の記事',
+    modeTrans: '翻訳のみ',
+    modeBilingual: '二言語対照',
+    modeRaw: '原文表示',
+    styleOrigin: '元レイアウト',
+    styleClean: 'クリーン読書',
+    openBrowser: '↗ ブラウザで開く',
+    loadingArticle: '記事レイアウトと翻訳を読み込み中…',
+    authorLabel: '著者 / 出典：',
+    pubLabel: '公開：',
+    tocLabel: '目次ジャンプ：',
+    toastRegenStart: 'ソースを再スキャン中…',
+    toastRegenDone: (n) => `最新号を更新しました（全 ${n} 件）`,
+    toastAttached: 'チャット入力欄に添付しました',
+    toastLangSwitched: (label) => `表示言語を ${label} に切り替えました`,
+  },
+  ko: {
+    allSelected: '오늘의 전체 엄선',
+    tierSMust: 'S급 필수 확인',
+    savedInIssue: '★ 저장됨',
+    archiveLabel: '지난 호 아카이브',
+    archiveEmpty: '아카이브 없음',
+    channelStatus: '소스 연결 상태',
+    autoPublishAt: (t) => `매일 ${t} 자동 발행`,
+    railBtn: '☰ 지난호',
+    topNotice: '제목을 클릭하면 오른쪽 분할 창에서 본문이 열립니다 · 상단에서 4개 국어 즉시 전환 가능.',
+    themeLight: '☀ 라이트',
+    themeDark: '☾ 다크',
+    regenBusy: '↻ 스캔 중…',
+    regenBtn: '↻ 다시 생성',
+    translating: '언어 전환 중…',
+    issuePrefix: (n, k) => `제 ${n} 호 · ${k}`,
+    issueStats: (cnt, mins) => `총 ${cnt}편 (약 ${mins}분)`,
+    archiveStat: (cnt, mins) => `${cnt}편 · 약 ${mins}분`,
+    digestKicker: '오늘의 요약 · 핵심 시그널',
+    tabAll: (n) => `전체 (${n})`,
+    tabTierS: (n) => `S급 (${n})`,
+    tabUnread: (n) => `안 읽음 (${n})`,
+    allTracks: '전체 분야',
+    searchPlaceholder: '제목, 요약, 시사점 검색…',
+    viewRanked: '관련도순',
+    viewGrouped: '분야별',
+    sectionCount: (n) => `${n}편`,
+    scoreTitle: (s) => `관련도 점수 ${s}/100`,
+    readBadge: '읽음',
+    minutes: (m) => `${m}분`,
+    savedBtn: '★ 저장됨',
+    saveBtn: '☆ 저장',
+    attachBtn: '+ 대화첨부',
+    attachTitle: '현재 대화 컨텍스트에 첨부',
+    whyLabel: '나와의 연관성',
+    readInline: '📖 앱 내 정독',
+    openWeb: '↗ 원문 웹페이지',
+    openObsidian: '◈ Obsidian에서 열기',
+    markUnread: '안 읽음 표시',
+    markRead: '읽음 표시',
+    clusterLabel: '교차 출처：',
+    loadingStream: '브리핑 스트림을 불러오는 중…',
+    emptyEdition: '오늘 발행본이 아직 없습니다.',
+    buildNowBtn: '지금 스캔하여 발행',
+    emptyFilter: '선택한 필터와 일치하는 항목이 없습니다.',
+    clearFilterBtn: (n) => `필터 초기화 (${n}편)`,
+    closeReader: '✕ 닫기',
+    expandFull: '⤢ 전체 너비',
+    restoreSplit: '⤡ 분할 보기',
+    prevArt: '↑ 이전 글',
+    nextArt: '↓ 다음 글',
+    modeTrans: '번역만 보기',
+    modeBilingual: '이중언어 대조',
+    modeRaw: '원문 보기',
+    styleOrigin: '원본 레이아웃',
+    styleClean: '클린 읽기',
+    openBrowser: '↗ 브라우저 열기',
+    loadingArticle: '본문 레이아웃과 번역을 불러오는 중…',
+    authorLabel: '작성자 / 출처：',
+    pubLabel: '발행：',
+    tocLabel: '섹션 이동：',
+    toastRegenStart: '소스를 다시 스캔하는 중…',
+    toastRegenDone: (n) => `이번 호가 갱신되었습니다 (총 ${n}편)`,
+    toastAttached: '현재 대화 입력창에 첨부되었습니다',
+    toastLangSwitched: (label) => `언어가 ${label}로 전환되었습니다`,
+  },
+};
+
 const state = {
   archive: [],
   selectedDate: '',
+  lang: 'zh-CN',
+  switchingLang: false,
   edition: null,
   readIds: new Set(),
   savedIds: new Set(),
@@ -25,14 +301,35 @@ const state = {
   activeItemId: null,
   readerLoading: false,
   readerArticle: null,
-  readerStyleMode: 'ORIGIN', // 'ORIGIN' (默认沿用原文排版) | 'CLEAN' (暖纸净读)
-  readerExpanded: false,     // false = 右侧 64% 分屏抽屉 | true = 100% 全宽专注阅读
+  readerStyleMode: 'ORIGIN',  // 'ORIGIN' (原版排版) | 'CLEAN' (暖纸净读)
+  readerTransMode: 'TRANS',   // 'TRANS' (仅看译文) | 'BILINGUAL' (双语对照) | 'RAW' (看原文)
+  readerExpanded: false,
 };
 
 let mcpApp = null;
 let toastTimer = null;
 let readerReqSeq = 0;
+let langReqSeq = 0;
 const articleMemCache = new Map();
+const editionMemCache = new Map();
+
+const WEEKDAY_MAP = {
+  '周一': { 'zh-CN': '周一', 'zh-TW': '週一', ja: '月曜', ko: '월요일' },
+  '周二': { 'zh-CN': '周二', 'zh-TW': '週二', ja: '火曜', ko: '화요일' },
+  '周三': { 'zh-CN': '周三', 'zh-TW': '週三', ja: '水曜', ko: '수요일' },
+  '周四': { 'zh-CN': '周四', 'zh-TW': '週四', ja: '木曜', ko: '목요일' },
+  '周五': { 'zh-CN': '周五', 'zh-TW': '週五', ja: '金曜', ko: '금요일' },
+  '周六': { 'zh-CN': '周六', 'zh-TW': '週六', ja: '土曜', ko: '토요일' },
+  '周日': { 'zh-CN': '周日', 'zh-TW': '週日', ja: '日曜', ko: '일요일' },
+};
+
+function localizeWeekday(wk) {
+  return WEEKDAY_MAP[wk]?.[state.lang] || wk || '';
+}
+
+function t() {
+  return I18N[state.lang] || I18N['zh-CN'];
+}
 
 function showToast(msg) {
   state.toastMsg = msg;
@@ -41,7 +338,7 @@ function showToast(msg) {
   toastTimer = setTimeout(() => {
     state.toastMsg = '';
     renderToast();
-  }, 2500);
+  }, 2400);
 }
 
 function setTheme(themeName) {
@@ -58,6 +355,10 @@ function applyPayload(payload) {
   if (Array.isArray(payload.archive)) {
     state.archive = payload.archive;
   }
+  if (payload.lang && I18N[payload.lang]) {
+    state.lang = payload.lang;
+    document.documentElement.setAttribute('lang', payload.lang);
+  }
   if (payload.selected_date) {
     state.selectedDate = payload.selected_date;
   }
@@ -65,6 +366,19 @@ function applyPayload(payload) {
     state.edition = payload.edition;
     if (payload.edition && payload.edition.date) {
       state.selectedDate = payload.edition.date;
+      editionMemCache.set(`${state.selectedDate}:${state.lang}`, payload.edition);
+    }
+    // 若切换语种导致当前信源/方向分类词变化，重置为 ALL 防止筛选空置
+    const validGroups = new Set(Object.keys(payload.edition?.counts || {}));
+    if (
+      !['ALL', 'TIER_S', 'UNREAD', 'SAVED'].includes(state.sourceFilter) &&
+      !validGroups.has(state.sourceFilter)
+    ) {
+      state.sourceFilter = 'ALL';
+    }
+    const validTracks = new Set(payload.edition?.track_names || []);
+    if (state.trackFilter !== 'ALL' && validTracks.size > 0 && !validTracks.has(state.trackFilter)) {
+      state.trackFilter = 'ALL';
     }
   }
   if (payload.user_marks) {
@@ -91,15 +405,97 @@ async function selectEditionDate(dateStr) {
   state.activeItemId = null;
   state.readerArticle = null;
   state.mobileRailOpen = false;
+  const cachedEd = editionMemCache.get(`${dateStr}:${state.lang}`);
+  if (cachedEd) {
+    state.edition = cachedEd;
+    renderApp();
+    return;
+  }
   state.loading = true;
   renderApp();
   try {
-    const data = await callServer('app_get_dashboard', { date: dateStr });
+    const data = await callServer('app_get_dashboard', { date: dateStr, lang: state.lang });
     if (data) applyPayload(data);
   } catch (err) {
     state.loading = false;
-    showToast('读取往期失败：' + (err?.message || '请稍后重试'));
+    showToast(err?.message || 'Error');
     renderApp();
+  }
+}
+
+async function switchLanguage(nextLang) {
+  if (!nextLang || !I18N[nextLang] || nextLang === state.lang || state.switchingLang) return;
+  const seq = ++langReqSeq;
+  const prevLang = state.lang;
+  state.lang = nextLang;
+  document.documentElement.setAttribute('lang', nextLang);
+
+  const label = (LANG_OPTIONS.find((x) => x[0] === nextLang) || [nextLang, nextLang])[1];
+  const openItemId = state.activeItemId;
+
+  const memKey = `${state.selectedDate}:${nextLang}`;
+  if (editionMemCache.has(memKey) && !openItemId) {
+    state.edition = editionMemCache.get(memKey);
+    state.sourceFilter = 'ALL';
+    state.trackFilter = 'ALL';
+    renderApp();
+    callServer('app_get_dashboard', { date: state.selectedDate || undefined, lang: nextLang }).catch(() => {});
+    showToast(t().toastLangSwitched(label));
+    return;
+  }
+
+  state.switchingLang = true;
+  if (openItemId) state.readerLoading = true;
+  renderApp();
+  showToast(t().translating);
+
+  try {
+    const tasks = [
+      callServer('app_get_dashboard', {
+        date: state.selectedDate || undefined,
+        lang: nextLang,
+      }),
+    ];
+    if (openItemId) {
+      const artKey = `${state.selectedDate}:${nextLang}:${openItemId}`;
+      if (articleMemCache.has(artKey)) {
+        tasks.push(Promise.resolve(articleMemCache.get(artKey)));
+      } else {
+        tasks.push(
+          callServer('app_read_article', {
+            item_id: openItemId,
+            date: state.selectedDate || undefined,
+            lang: nextLang,
+          })
+        );
+      }
+    }
+
+    const [dashData, artData] = await Promise.all(tasks);
+    if (seq !== langReqSeq) return;
+    state.switchingLang = false;
+
+    if (openItemId && artData && artData.ok) {
+      articleMemCache.set(`${state.selectedDate}:${nextLang}:${openItemId}`, artData);
+      state.readerArticle = artData;
+      state.readerLoading = false;
+    } else if (openItemId) {
+      state.readerLoading = false;
+    }
+
+    if (dashData) {
+      applyPayload(dashData);
+    } else {
+      renderApp();
+    }
+    showToast(t().toastLangSwitched(label));
+  } catch (err) {
+    if (seq !== langReqSeq) return;
+    state.switchingLang = false;
+    state.readerLoading = false;
+    state.lang = prevLang;
+    renderApp();
+    showToast(err?.message || 'Language switch failed');
   }
 }
 
@@ -107,21 +503,22 @@ async function regenerateCurrent() {
   if (state.regenerating) return;
   state.regenerating = true;
   renderApp();
-  showToast('正在重新扫描四路信源并计算相关度…');
+  showToast(t().toastRegenStart);
   try {
     const data = await callServer('app_regenerate_edition', {
       date: state.selectedDate || undefined,
+      lang: state.lang,
     });
     state.regenerating = false;
     if (data) {
       applyPayload(data);
-      showToast(`已刷新本期（共 ${data?.edition?.total_count || 0} 条精选信号）`);
+      showToast(t().toastRegenDone(data?.edition?.total_count || 0));
     } else {
       renderApp();
     }
   } catch (err) {
     state.regenerating = false;
-    showToast('重新生成未完成：' + (err?.message || '请检查服务状态'));
+    showToast(err?.message || 'Error');
     renderApp();
   }
 }
@@ -158,7 +555,6 @@ async function openExternalOrObsidian(url, itemId = null) {
     if (mcpApp) {
       try {
         await callServer('app_open_target', { target_url: url });
-        showToast('正在唤起本地 Obsidian 打开对应笔记…');
         return;
       } catch (_) {}
     }
@@ -193,7 +589,7 @@ async function openInReader(itemId, forceRefresh = false) {
     markItem(itemId, 'read', true);
   }
 
-  const cacheKey = `${state.selectedDate}:${itemId}`;
+  const cacheKey = `${state.selectedDate}:${state.lang}:${itemId}`;
   if (!forceRefresh && articleMemCache.has(cacheKey)) {
     state.readerArticle = articleMemCache.get(cacheKey);
     state.readerLoading = false;
@@ -211,6 +607,7 @@ async function openInReader(itemId, forceRefresh = false) {
       item_id: itemId,
       date: state.selectedDate || undefined,
       force_refresh: Boolean(forceRefresh),
+      lang: state.lang,
     });
     if (seq !== readerReqSeq) return;
     state.readerLoading = false;
@@ -223,8 +620,8 @@ async function openInReader(itemId, forceRefresh = false) {
         ok: true,
         item_id: itemId,
         style_kind: 'external_only',
-        style_label: '精选摘要卡片',
-        title: fallbackItem?.title || '未获取到正文',
+        style_label: fallbackItem?.source_badge || '',
+        title: fallbackItem?.title || '',
         author: fallbackItem?.source_badge || '',
         published_at: '',
         original_html: `<div class="fallback-snapshot"><p>${escapeHtml(fallbackItem?.summary || '')}</p></div>`,
@@ -238,10 +635,9 @@ async function openInReader(itemId, forceRefresh = false) {
     }
     renderApp();
     scrollReaderToTop();
-  } catch (err) {
+  } catch (_) {
     if (seq !== readerReqSeq) return;
     state.readerLoading = false;
-    showToast('正文加载未完成，可点右上角在浏览器打开');
     renderApp();
   }
 }
@@ -263,7 +659,6 @@ function stepReaderArticle(delta) {
   if (nextIdx >= 0 && nextIdx < list.length) {
     const nextItem = list[nextIdx];
     openInReader(nextItem.id);
-    // 让左侧对应卡片平滑滚入视野
     requestAnimationFrame(() => {
       const cardEl = document.querySelector(`.feed-card[data-item-id="${CSS.escape(nextItem.id)}"]`);
       if (cardEl) cardEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -277,7 +672,22 @@ function scrollReaderToTop() {
 }
 
 function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
-  // 暖纸净读模式（明暗自适应、统一衬线标题与清爽段落节奏）
+  const bilingualCss = (accentColor, biBg, biInk) => `
+    .bilingual-sub {
+      margin: -0.35em 0 1.05em;
+      padding: 6px 12px;
+      border-left: 2.5px solid ${accentColor};
+      background: ${biBg};
+      border-radius: 0 7px 7px 0;
+      color: ${biInk};
+      font-size: 0.94em;
+      line-height: 1.72;
+    }
+    li > .bilingual-sub, td > .bilingual-sub, th > .bilingual-sub {
+      margin: 5px 0 3px;
+    }
+  `;
+
   if (isCleanMode) {
     const bg = isDarkTheme ? '#191d1f' : '#ffffff';
     const ink = isDarkTheme ? '#eae9e4' : '#181c1d';
@@ -285,6 +695,7 @@ function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
     const line = isDarkTheme ? '#2c3437' : '#e5e3db';
     const accent = isDarkTheme ? '#47bcc9' : '#176b75';
     const codeBg = isDarkTheme ? '#111416' : '#f4f3ee';
+    const biBg = isDarkTheme ? '#16282c' : '#eef6f7';
 
     return `
       :host { display: block; }
@@ -356,21 +767,11 @@ function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
         font-size: 0.9em;
       }
       hr { border: none; border-top: 1px solid ${line}; margin: 1.8em 0; }
-      .fallback-snapshot { padding: 8px 0; }
-      .fallback-notice {
-        padding: 10px 14px;
-        border-radius: 8px;
-        background: ${codeBg};
-        color: ${inkSub};
-        font-size: 13.5px;
-        margin-bottom: 16px;
-      }
+      ${bilingualCss(accent, biBg, ink)}
     `;
   }
 
-  // 原版排版模式：按来源特征匹配原生视觉容器
   if (styleKind === 'wechat') {
-    // 微信公众号原版样式基于浅色画布编写内联色值，采用仿真微信白纸画卷承载以保证 100% 色彩还原不反色
     const frameBorder = isDarkTheme ? '#2c3437' : '#e6e4dc';
     return `
       :host { display: block; }
@@ -407,10 +808,10 @@ function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
       }
       .origin-article-root a { color: #576b95; text-decoration: none; cursor: pointer; }
       .origin-article-root a:hover { text-decoration: underline; }
+      ${bilingualCss('#176b75', '#f0f7f8', '#152022')}
     `;
   }
 
-  // Obsidian 本地笔记原稿风 / GitHub Gist 技术文档风 / 科技媒体专栏风
   const bg = isDarkTheme ? '#181c1e' : '#ffffff';
   const ink = isDarkTheme ? '#ecebe6' : '#1b1f23';
   const ink2 = isDarkTheme ? '#bdc4c6' : '#353c40';
@@ -507,22 +908,27 @@ function buildShadowStyles(styleKind, isCleanMode, isDarkTheme) {
     .md-missing-img { color: ${ink2}; font-size: 12.5px; font-style: italic; }
     hr { border: none; border-top: 1px solid ${line}; margin: 1.6em 0; }
     .fallback-snapshot { padding: 4px 0; }
-    .fallback-notice {
-      padding: 11px 14px;
-      border-radius: 8px;
-      background: ${calloutBg};
-      color: ${ink};
-      font-size: 13.5px;
-      margin-bottom: 14px;
-    }
-    .snapshot-why {
-      margin-top: 12px;
-      padding: 10px 14px;
-      background: ${well};
-      border-radius: 8px;
-      font-size: 13.5px;
-    }
+    ${bilingualCss(accent, calloutBg, ink)}
   `;
+}
+
+function selectReaderBodyHtml(art) {
+  if (!art) return '';
+  const isClean = state.readerStyleMode === 'CLEAN';
+  const baseOrig = art.original_html || art.clean_html || '';
+  const baseClean = art.clean_html || art.original_html || '';
+
+  if (!art.has_translation || state.readerTransMode === 'RAW') {
+    return isClean ? baseClean : baseOrig;
+  }
+  if (state.readerTransMode === 'BILINGUAL') {
+    return isClean
+      ? (art.bilingual_clean_html || art.trans_clean_html || baseClean)
+      : (art.bilingual_original_html || art.trans_original_html || baseOrig);
+  }
+  return isClean
+    ? (art.trans_clean_html || baseClean)
+    : (art.trans_original_html || baseOrig);
 }
 
 function mountReaderShadowDom() {
@@ -532,7 +938,7 @@ function mountReaderShadowDom() {
 
   const shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
   const isClean = state.readerStyleMode === 'CLEAN';
-  const htmlBody = isClean ? (art.clean_html || art.original_html) : (art.original_html || art.clean_html);
+  const htmlBody = selectReaderBodyHtml(art);
   const cssText = buildShadowStyles(art.style_kind, isClean, state.theme === 'dark');
 
   shadow.innerHTML = `
@@ -540,7 +946,6 @@ function mountReaderShadowDom() {
     <div class="shadow-sheet">${htmlBody || ''}</div>
   `;
 
-  // 拦截正文内部超链接，走客户端安全外跳
   shadow.querySelectorAll('a[href]').forEach((aEl) => {
     aEl.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -549,7 +954,6 @@ function mountReaderShadowDom() {
     });
   });
 
-  // 超过 8 张配图的长图文，按序异步补齐剩余懒加载图片
   const lazyList = Array.isArray(art.lazy_images) ? art.lazy_images : [];
   if (lazyList.length > 0 && mcpApp) {
     (async () => {
@@ -581,20 +985,18 @@ function jumpToShadowHeading(secId) {
 async function attachItemToChat(item) {
   if (!mcpApp || !state.canAttachContext) return;
   const md = [
-    `【每日新知引用】${item.title}`,
-    `- 来源：${item.source_badge}（相关度 ${item.relevance_tier}·${item.relevance_score}）`,
+    `【${state.edition?.brand_title || '每日新知'}】${item.title}`,
+    `- 来源：${item.source_badge}（${item.relevance_tier}·${item.relevance_score}）`,
     `- 摘要：${item.summary}`,
-    `- 与我何干：${item.why_me || ''}`,
+    `- ${t().whyLabel}：${item.why_me || ''}`,
     `- 链接：${item.url}`,
   ].join('\n');
   try {
     await mcpApp.updateModelContext({
       content: [{ type: 'text', text: md }],
     });
-    showToast('已附入当前对话输入框上方');
-  } catch (_) {
-    showToast('当前视图不支持附入对话');
-  }
+    showToast(t().toastAttached);
+  } catch (_) {}
 }
 
 function escapeHtml(str) {
@@ -608,18 +1010,29 @@ function escapeHtml(str) {
 
 function extractDomainLabel(url) {
   if (!url) return '';
-  if (url.startsWith('obsidian://')) return 'Obsidian 本地库';
+  if (url.startsWith('obsidian://')) return 'Obsidian';
   try {
     const u = new URL(url);
     const h = u.hostname.replace(/^www\./, '');
-    if (h === 'mp.weixin.qq.com') return '微信公众号原文';
-    if (h === 'scys.com') return 'scys.com 生财原帖';
-    if (h === 'biji.com') return 'biji.com 得到原笔记';
-    if (h === 'x.com' || h === 'twitter.com') return 'x.com 原帖';
+    if (h === 'mp.weixin.qq.com') return 'WeChat';
+    if (h === 'scys.com') return 'scys.com';
+    if (h === 'biji.com') return 'biji.com';
     return h;
   } catch (_) {
-    return '原文链接';
+    return '';
   }
+}
+
+function renderLangSwitchHtml() {
+  return `
+    <div class="lang-switch ${state.switchingLang ? 'is-busy' : ''}" title="切换阅读语言 (简中 / 繁中 / 日本語 / 한국어)">
+      ${LANG_OPTIONS.map(([code, label]) => `
+        <button type="button" class="lang-btn ${state.lang === code ? 'active' : ''}" data-action="set-lang" data-lang="${code}">
+          ${escapeHtml(label)}
+        </button>
+      `).join('')}
+    </div>
+  `;
 }
 
 function getFilteredItems() {
@@ -639,7 +1052,7 @@ function getFilteredItems() {
       return false;
     }
     if (q) {
-      const hay = `${it.title || ''} ${it.summary || ''} ${it.why_me || ''} ${it.source_badge || ''} ${it.author || ''}`.toLowerCase();
+      const hay = `${it.title || ''} ${it.orig_title || ''} ${it.summary || ''} ${it.why_me || ''} ${it.source_badge || ''} ${it.author || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -647,6 +1060,7 @@ function getFilteredItems() {
 }
 
 function renderCardHtml(it, rankIndex) {
+  const ui = t();
   const isRead = state.readIds.has(it.id);
   const isSaved = state.savedIds.has(it.id);
   const isActive = state.activeItemId === it.id;
@@ -660,19 +1074,19 @@ function renderCardHtml(it, rankIndex) {
     <article class="feed-card ${isRead ? 'is-read' : ''} ${isActive ? 'is-active-reading' : ''}" data-item-id="${escapeHtml(it.id)}">
       <div class="card-meta">
         <div class="meta-left">
-          <span class="tier-badge tier-${escapeHtml(tier.toLowerCase())}" title="个人相关度评分 ${score}/100">
+          <span class="tier-badge tier-${escapeHtml(tier.toLowerCase())}" title="${escapeHtml(ui.scoreTitle(score))}">
             ${escapeHtml(tier)} · ${score}
           </span>
           <span class="source-pill">${escapeHtml(it.source_badge || it.source_group)}</span>
-          <span class="track-pill">${escapeHtml(it.track || 'AI动态')}</span>
-          ${isRead ? '<span class="read-pill">已读</span>' : ''}
+          <span class="track-pill">${escapeHtml(it.track || '')}</span>
+          ${isRead ? `<span class="read-pill">${escapeHtml(ui.readBadge)}</span>` : ''}
         </div>
         <div class="meta-right">
-          <span class="read-time">${it.read_minutes || 4} 分钟</span>
-          <button type="button" class="icon-btn ${isSaved ? 'is-saved' : ''}" data-action="toggle-save" data-id="${escapeHtml(it.id)}" title="${isSaved ? '取消收藏' : '加入收藏'}">
-            ${isSaved ? '★ 已藏' : '☆ 收藏'}
+          <span class="read-time">${escapeHtml(ui.minutes(it.read_minutes || 4))}</span>
+          <button type="button" class="icon-btn ${isSaved ? 'is-saved' : ''}" data-action="toggle-save" data-id="${escapeHtml(it.id)}">
+            ${escapeHtml(isSaved ? ui.savedBtn : ui.saveBtn)}
           </button>
-          ${state.canAttachContext ? `<button type="button" class="icon-btn" data-action="attach" data-id="${escapeHtml(it.id)}" title="作为上下文附入当前对话">+ 对话</button>` : ''}
+          ${state.canAttachContext ? `<button type="button" class="icon-btn" data-action="attach" data-id="${escapeHtml(it.id)}" title="${escapeHtml(ui.attachTitle)}">${escapeHtml(ui.attachBtn)}</button>` : ''}
         </div>
       </div>
 
@@ -686,7 +1100,7 @@ function renderCardHtml(it, rankIndex) {
 
       ${it.why_me ? `
         <div class="why-me-box">
-          <span class="why-label">与我何干</span>
+          <span class="why-label">${escapeHtml(ui.whyLabel)}</span>
           <span class="why-text">${escapeHtml(it.why_me)}</span>
         </div>
       ` : ''}
@@ -694,26 +1108,26 @@ function renderCardHtml(it, rankIndex) {
       <div class="card-footer">
         <div class="jump-actions">
           <button type="button" class="jump-link inline-read-btn" data-action="open-reader" data-id="${escapeHtml(it.id)}">
-            📖 客户端内精读
+            ${escapeHtml(ui.readInline)}
           </button>
           ${webUrl ? `
             <button type="button" class="jump-link primary-jump" data-action="open-link" data-url="${escapeHtml(webUrl)}" data-id="${escapeHtml(it.id)}">
-              ↗ 原网页 <span class="jump-domain">(${escapeHtml(domainLabel)})</span>
+              ${escapeHtml(ui.openWeb)} ${domainLabel ? `<span class="jump-domain">(${escapeHtml(domainLabel)})</span>` : ''}
             </button>
           ` : ''}
           ${it.obsidian_url ? `
             <button type="button" class="jump-link obsidian-jump" data-action="open-link" data-url="${escapeHtml(it.obsidian_url)}" data-id="${escapeHtml(it.id)}">
-              ◈ 在 Obsidian 打开
+              ${escapeHtml(ui.openObsidian)}
             </button>
           ` : ''}
           <button type="button" class="jump-link subtle-toggle" data-action="toggle-read" data-id="${escapeHtml(it.id)}">
-            ${isRead ? '标为未读' : '标为已读'}
+            ${escapeHtml(isRead ? ui.markUnread : ui.markRead)}
           </button>
         </div>
 
         ${related.length > 0 ? `
           <div class="cluster-row">
-            <span class="cluster-label">同事件交叉信源：</span>
+            <span class="cluster-label">${escapeHtml(ui.clusterLabel)}</span>
             ${related.map((r) => `
               <button type="button" class="cluster-chip" data-action="open-link" data-url="${escapeHtml(r.url)}" data-id="${escapeHtml(it.id)}" title="${escapeHtml(r.title)}">
                 ↗ ${escapeHtml(r.source_badge)}
@@ -727,22 +1141,23 @@ function renderCardHtml(it, rankIndex) {
 }
 
 function renderStreamHtml(filteredItems) {
+  const ui = t();
   if (state.loading) {
-    return `<div class="empty-box"><div class="spinner"></div><p>正在加载《每日新知》内参流…</p></div>`;
+    return `<div class="empty-box"><div class="spinner"></div><p>${escapeHtml(ui.loadingStream)}</p></div>`;
   }
   if (!state.edition) {
     return `
       <div class="empty-box">
-        <p>尚未生成今日刊次。</p>
-        <button type="button" class="regen-btn" data-action="regenerate">立即扫描四路信源成刊</button>
+        <p>${escapeHtml(ui.emptyEdition)}</p>
+        <button type="button" class="regen-btn" data-action="regenerate">${escapeHtml(ui.buildNowBtn)}</button>
       </div>
     `;
   }
   if (filteredItems.length === 0) {
     return `
       <div class="empty-box">
-        <p>当前筛选条件下没有匹配的条目。</p>
-        <button type="button" class="jump-link primary-jump" data-action="reset-filters">清除筛选查看全部 (${state.edition.total_count || 0} 篇)</button>
+        <p>${escapeHtml(ui.emptyFilter)}</p>
+        <button type="button" class="jump-link primary-jump" data-action="reset-filters">${escapeHtml(ui.clearFilterBtn(state.edition.total_count || 0))}</button>
       </div>
     `;
   }
@@ -753,11 +1168,11 @@ function renderStreamHtml(filteredItems) {
 
   const trackOrder = Array.isArray(state.edition?.track_names) && state.edition.track_names.length
     ? state.edition.track_names
-    : [...new Set((state.edition?.items || []).map((x) => x.track || '行业动态'))];
+    : [...new Set((state.edition?.items || []).map((x) => x.track || 'AI'))];
   const groups = new Map();
-  for (const t of trackOrder) groups.set(t, []);
+  for (const trk of trackOrder) groups.set(trk, []);
   for (const it of filteredItems) {
-    const key = groups.has(it.track) ? it.track : (trackOrder[trackOrder.length - 1] || '行业动态');
+    const key = groups.has(it.track) ? it.track : (trackOrder[trackOrder.length - 1] || 'AI');
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(it);
   }
@@ -770,7 +1185,7 @@ function renderStreamHtml(filteredItems) {
       <section class="track-section">
         <div class="section-heading">
           <h2>${escapeHtml(trackName)}</h2>
-          <span class="section-count">${arr.length} 篇</span>
+          <span class="section-count">${escapeHtml(ui.sectionCount(arr.length))}</span>
         </div>
         <div class="cards-stack">
           ${arr.map((it) => renderCardHtml(it, globalIdx++)).join('')}
@@ -783,46 +1198,76 @@ function renderStreamHtml(filteredItems) {
 
 function renderReaderPaneHtml(filteredItems) {
   if (!state.activeItemId) return '';
+  const ui = t();
 
   const curIdx = filteredItems.findIndex((x) => x.id === state.activeItemId);
   const hasPrev = curIdx > 0;
   const hasNext = curIdx >= 0 && curIdx < filteredItems.length - 1;
   const isSaved = state.savedIds.has(state.activeItemId);
   const art = state.readerArticle;
-  const toc = Array.isArray(art?.toc) ? art.toc : [];
+
+  const isRaw = !art?.has_translation || state.readerTransMode === 'RAW';
+  const dispTitle = isRaw
+    ? (art?.orig_title || art?.title || '')
+    : (art?.trans_title || art?.title || '');
+  const dispWhy = isRaw
+    ? (art?.orig_why_me || art?.why_me || '')
+    : (art?.trans_why_me || art?.why_me || '');
+  const dispStyleLabel = isRaw
+    ? (art?.style_label || '')
+    : (art?.trans_style_label || art?.style_label || '');
+  const toc = Array.isArray(isRaw ? (art?.orig_toc || art?.toc) : (art?.trans_toc || art?.toc))
+    ? (isRaw ? (art?.orig_toc || art?.toc) : (art?.trans_toc || art?.toc))
+    : [];
   const extUrl = art?.source_url && !art.source_url.startsWith('obsidian://') ? art.source_url : '';
 
   return `
     <aside class="reader-pane">
       <div class="reader-topbar">
         <div class="reader-bar-left">
-          <button type="button" class="reader-nav-btn" data-action="close-reader" title="关闭阅读抽屉 (Esc)">
-            ✕ 收起
+          <button type="button" class="reader-nav-btn" data-action="close-reader" title="Esc">
+            ${escapeHtml(ui.closeReader)}
           </button>
-          <button type="button" class="reader-nav-btn" data-action="toggle-expand" title="切换分屏或全宽专注模式">
-            ${state.readerExpanded ? '⤡ 恢复分屏' : '⤢ 拉满全宽'}
+          <button type="button" class="reader-nav-btn" data-action="toggle-expand">
+            ${escapeHtml(state.readerExpanded ? ui.restoreSplit : ui.expandFull)}
           </button>
-          <button type="button" class="reader-nav-btn" data-action="reader-prev" ${hasPrev ? '' : 'disabled'} title="上一篇">
-            ↑ 上一篇
+          <button type="button" class="reader-nav-btn" data-action="reader-prev" ${hasPrev ? '' : 'disabled'}>
+            ${escapeHtml(ui.prevArt)}
           </button>
-          <button type="button" class="reader-nav-btn" data-action="reader-next" ${hasNext ? '' : 'disabled'} title="下一篇">
-            ↓ 下一篇
+          <button type="button" class="reader-nav-btn" data-action="reader-next" ${hasNext ? '' : 'disabled'}>
+            ${escapeHtml(ui.nextArt)}
           </button>
-          ${art?.style_label ? `<span class="style-skin-badge">${escapeHtml(art.style_label)}</span>` : ''}
+          ${dispStyleLabel ? `<span class="style-skin-badge">${escapeHtml(dispStyleLabel)}</span>` : ''}
         </div>
 
         <div class="reader-bar-right">
-          <div class="mode-switch" title="切换原版富文本排版与暖纸净读排版">
+          ${state.readerExpanded ? renderLangSwitchHtml() : ''}
+
+          ${art?.has_translation ? `
+            <div class="mode-switch">
+              <button type="button" class="mode-btn ${state.readerTransMode === 'TRANS' ? 'active' : ''}" data-action="set-reader-trans" data-value="TRANS">
+                ${escapeHtml(ui.modeTrans)}
+              </button>
+              <button type="button" class="mode-btn ${state.readerTransMode === 'BILINGUAL' ? 'active' : ''}" data-action="set-reader-trans" data-value="BILINGUAL">
+                ${escapeHtml(ui.modeBilingual)}
+              </button>
+              <button type="button" class="mode-btn ${state.readerTransMode === 'RAW' ? 'active' : ''}" data-action="set-reader-trans" data-value="RAW">
+                ${escapeHtml(ui.modeRaw)}
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="mode-switch">
             <button type="button" class="mode-btn ${state.readerStyleMode === 'ORIGIN' ? 'active' : ''}" data-action="set-reader-style" data-value="ORIGIN">
-              原版排版
+              ${escapeHtml(ui.styleOrigin)}
             </button>
             <button type="button" class="mode-btn ${state.readerStyleMode === 'CLEAN' ? 'active' : ''}" data-action="set-reader-style" data-value="CLEAN">
-              暖纸净读
+              ${escapeHtml(ui.styleClean)}
             </button>
           </div>
 
           <button type="button" class="reader-nav-btn ${isSaved ? 'is-saved' : ''}" data-action="toggle-save" data-id="${escapeHtml(state.activeItemId)}">
-            ${isSaved ? '★ 已藏' : '☆ 收藏'}
+            ${escapeHtml(isSaved ? ui.savedBtn : ui.saveBtn)}
           </button>
           ${art?.obsidian_url ? `
             <button type="button" class="reader-nav-btn" data-action="open-link" data-url="${escapeHtml(art.obsidian_url)}" data-id="${escapeHtml(state.activeItemId)}">
@@ -831,7 +1276,7 @@ function renderReaderPaneHtml(filteredItems) {
           ` : ''}
           ${extUrl ? `
             <button type="button" class="reader-nav-btn" data-action="open-link" data-url="${escapeHtml(extUrl)}" data-id="${escapeHtml(state.activeItemId)}">
-              ↗ 浏览器打开
+              ${escapeHtml(ui.openBrowser)}
             </button>
           ` : ''}
         </div>
@@ -842,26 +1287,26 @@ function renderReaderPaneHtml(filteredItems) {
           ${state.readerLoading ? `
             <div class="empty-box">
               <div class="spinner"></div>
-              <p>正在拉取原文排版与高清配图…</p>
+              <p>${escapeHtml(ui.loadingArticle)}</p>
             </div>
           ` : art ? `
             <header class="reader-doc-header">
-              <h1 class="reader-doc-title">${escapeHtml(art.title)}</h1>
+              <h1 class="reader-doc-title">${escapeHtml(dispTitle)}</h1>
               <div class="reader-doc-byline">
                 ${art.relevance_tier ? `<span class="tier-badge tier-${escapeHtml(art.relevance_tier.toLowerCase())}">${escapeHtml(art.relevance_tier)} · ${art.relevance_score || ''}</span>` : ''}
-                ${art.author ? `<span>作者 / 来源：<strong>${escapeHtml(art.author)}</strong></span>` : ''}
-                ${art.published_at ? `<span>发布：${escapeHtml(art.published_at)}</span>` : ''}
+                ${art.author ? `<span>${escapeHtml(ui.authorLabel)}<strong>${escapeHtml(art.author)}</strong></span>` : ''}
+                ${art.published_at ? `<span>${escapeHtml(ui.pubLabel)}${escapeHtml(art.published_at)}</span>` : ''}
               </div>
-              ${art.why_me ? `
+              ${dispWhy ? `
                 <div class="reader-why-banner">
-                  <strong>与我何干：</strong>${escapeHtml(art.why_me)}
+                  <strong>${escapeHtml(ui.whyLabel)}：</strong>${escapeHtml(dispWhy)}
                 </div>
               ` : ''}
             </header>
 
             ${toc.length >= 2 ? `
               <nav class="reader-toc-bar">
-                <span class="toc-label">章节速跳：</span>
+                <span class="toc-label">${escapeHtml(ui.tocLabel)}</span>
                 ${toc.slice(0, 10).map((sec) => `
                   <button type="button" class="toc-chip" data-action="jump-toc" data-sec="${escapeHtml(sec.id)}">
                     ${escapeHtml(sec.text)}
@@ -887,28 +1332,26 @@ function renderToast() {
 function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
+  const ui = t();
 
-  // 记录主列表滚动条位置以便局部切换时不跳动
   const prevMainStage = root.querySelector('.main-stage');
   const prevMainScroll = prevMainStage ? prevMainStage.scrollTop : 0;
 
   const ed = state.edition;
-  const counts = ed?.counts || { '全网与X': 0 };
+  const counts = ed?.counts || {};
   const countEntries = Object.entries(counts);
   const brandTitle = ed?.brand_title || '每日新知';
-  const brandSub = ed?.brand_subtitle || '本地知识库 · 全网热讯 · 个人内参';
-  const mastheadKicker = ed?.masthead_kicker || '个人 AI 与行业实操内参';
+  const brandSub = ed?.brand_subtitle || 'Obsidian · IMA · Web';
+  const mastheadKicker = ed?.masthead_kicker || 'AI Brief';
   const trackNames = Array.isArray(ed?.track_names) && ed.track_names.length
     ? ed.track_names
-    : ['Skill与智能体', '商业变现与落地', '内容创作与知识库', '前沿模型与行业'];
+    : [...new Set((ed?.items || []).map((x) => x.track).filter(Boolean))];
   const allItems = ed?.items || [];
   const sCount = allItems.filter((x) => x.relevance_tier === 'S').length;
   const savedInEdition = allItems.filter((x) => state.savedIds.has(x.id)).length;
   const unreadCount = allItems.filter((x) => !state.readIds.has(x.id)).length;
   const filtered = getFilteredItems();
 
-  const diag = ed?.diagnostics || {};
-  const imaOk = !diag.ima_chaos || diag.ima_chaos.status === 'ok';
   const hasReader = Boolean(state.activeItemId);
 
   const shellClasses = [
@@ -931,42 +1374,42 @@ function renderApp() {
 
         <div class="rail-quick">
           <button type="button" class="quick-item ${state.sourceFilter === 'ALL' ? 'active' : ''}" data-action="set-source" data-value="ALL">
-            <span>今日全部精选</span>
+            <span>${escapeHtml(ui.allSelected)}</span>
             <span class="quick-num">${ed?.total_count || 0}</span>
           </button>
           <button type="button" class="quick-item ${state.sourceFilter === 'TIER_S' ? 'active' : ''}" data-action="set-source" data-value="TIER_S">
-            <span>S 级强相关必看</span>
+            <span>${escapeHtml(ui.tierSMust)}</span>
             <span class="quick-num accent-num">${sCount}</span>
           </button>
           <button type="button" class="quick-item ${state.sourceFilter === 'SAVED' ? 'active' : ''}" data-action="set-source" data-value="SAVED">
-            <span>★ 本期收藏</span>
+            <span>${escapeHtml(ui.savedInIssue)}</span>
             <span class="quick-num">${savedInEdition}</span>
           </button>
         </div>
 
-        <div class="rail-section-label">往期归档</div>
+        <div class="rail-section-label">${escapeHtml(ui.archiveLabel)}</div>
         <div class="archive-list">
-          ${state.archive.length === 0 ? `<div class="archive-empty">暂无归档记录</div>` : state.archive.map((row) => `
+          ${state.archive.length === 0 ? `<div class="archive-empty">${escapeHtml(ui.archiveEmpty)}</div>` : state.archive.map((row) => `
             <button type="button" class="archive-item ${row.date === state.selectedDate ? 'active' : ''}" data-action="select-date" data-date="${escapeHtml(row.date)}">
               <div class="archive-date-row">
                 <span class="archive-md">${escapeHtml(row.short_date)}</span>
-                <span class="archive-wk">${escapeHtml(row.weekday)}</span>
+                <span class="archive-wk">${escapeHtml(localizeWeekday(row.weekday))}</span>
                 <span class="archive-issue">#${row.issue_number}</span>
               </div>
               <div class="archive-stat">
-                ${row.total_count} 篇 · 约 ${row.total_minutes} 分钟
+                ${escapeHtml(ui.archiveStat(row.total_count, row.total_minutes))}
               </div>
             </button>
           `).join('')}
         </div>
 
         <div class="rail-footer">
-          <div class="footer-status-title">信源通道状态</div>
+          <div class="footer-status-title">${escapeHtml(ui.channelStatus)}</div>
           <div class="status-grid">
             ${countEntries.map(([gName]) => `<span class="status-chip ok">● ${escapeHtml(gName)}</span>`).join('')}
           </div>
           <div class="footer-meta">
-            ${escapeHtml(ed?.curation_mode || '个人相关度权重')} · 每天 ${escapeHtml(ed?.schedule_time || '11:00')} 自动出刊
+            ${escapeHtml(ed?.curation_mode || '')} · ${escapeHtml(ui.autoPublishAt(ed?.schedule_time || '11:00'))}
           </div>
         </div>
       </aside>
@@ -975,41 +1418,42 @@ function renderApp() {
         <div class="stage-inner">
           <div class="top-notice-bar">
             <div class="notice-left">
-              <button type="button" class="mobile-menu-btn" data-action="toggle-rail">☰ 往期</button>
-              <span class="notice-copy">点任意标题在右侧直接展开原版正文（每天 11:00 自动扫描四路信源）。</span>
+              <button type="button" class="mobile-menu-btn" data-action="toggle-rail">${escapeHtml(ui.railBtn)}</button>
+              <span class="notice-copy">${escapeHtml(ui.topNotice)}</span>
             </div>
             <div class="notice-actions">
-              <button type="button" class="ghost-btn" data-action="toggle-theme" title="切换暖纸浅色 / 深墨暗色">
-                ${state.theme === 'dark' ? '☀ 暖纸' : '☾ 深色'}
+              ${renderLangSwitchHtml()}
+              <button type="button" class="ghost-btn" data-action="toggle-theme">
+                ${escapeHtml(state.theme === 'dark' ? ui.themeLight : ui.themeDark)}
               </button>
               <button type="button" class="regen-btn ${state.regenerating ? 'is-busy' : ''}" data-action="regenerate" ${state.regenerating ? 'disabled' : ''}>
-                ${state.regenerating ? '↻ 扫描中…' : '↻ 重新生成'}
+                ${escapeHtml(state.regenerating ? ui.regenBusy : ui.regenBtn)}
               </button>
             </div>
           </div>
 
           ${ed ? `
             <header class="masthead">
-              <div class="issue-kicker">第 ${ed.issue_number || 1} 期 · ${escapeHtml(mastheadKicker)}</div>
+              <div class="issue-kicker">${escapeHtml(ui.issuePrefix(ed.issue_number || 1, mastheadKicker))}</div>
               <h1 class="display-date">${escapeHtml(ed.display_date || ed.date)}</h1>
               <div class="masthead-stats">
                 ${countEntries.map(([gName, cnt]) => `<span>${escapeHtml(gName)} ${cnt}</span><span class="dot">·</span>`).join('')}
-                <span>共 ${ed.total_count || 0} 篇（约 ${ed.total_minutes || 0} 分钟）</span>
+                <span>${escapeHtml(ui.issueStats(ed.total_count || 0, ed.total_minutes || 0))}</span>
               </div>
             </header>
 
             <section class="lead-digest">
-              <div class="digest-kicker">今日综述 · 核心信号</div>
+              <div class="digest-kicker">${escapeHtml(ui.digestKicker)}</div>
               <p class="digest-body">${escapeHtml(ed.lead_summary || '')}</p>
             </section>
 
             <section class="toolbar">
               <div class="filter-tabs">
                 ${[
-                  ['ALL', `全部 (${ed.total_count || 0})`],
-                  ['TIER_S', `S级 (${sCount})`],
+                  ['ALL', ui.tabAll(ed.total_count || 0)],
+                  ['TIER_S', ui.tabTierS(sCount)],
                   ...countEntries.map(([gName, cnt]) => [gName, `${gName} (${cnt})`]),
-                  ['UNREAD', `未读 (${unreadCount})`],
+                  ['UNREAD', ui.tabUnread(unreadCount)],
                 ].map(([val, label]) => `
                   <button type="button" class="tab-chip ${state.sourceFilter === val ? 'active' : ''}" data-action="set-source" data-value="${escapeHtml(val)}">
                     ${escapeHtml(label)}
@@ -1020,8 +1464,8 @@ function renderApp() {
               <div class="toolbar-second-row">
                 <div class="track-chips">
                   ${[
-                    ['ALL', '全部方向'],
-                    ...trackNames.map((t) => [t, t]),
+                    ['ALL', ui.allTracks],
+                    ...trackNames.map((trk) => [trk, trk]),
                   ].map(([val, label]) => `
                     <button type="button" class="sub-chip ${state.trackFilter === val ? 'active' : ''}" data-action="set-track" data-value="${escapeHtml(val)}">
                       ${escapeHtml(label)}
@@ -1031,11 +1475,11 @@ function renderApp() {
 
                 <div class="right-controls">
                   <div class="search-wrap">
-                    <input id="search-input" type="search" placeholder="搜标题、摘要、与我何干…" value="${escapeHtml(state.searchQuery)}" />
+                    <input id="search-input" type="search" placeholder="${escapeHtml(ui.searchPlaceholder)}" value="${escapeHtml(state.searchQuery)}" />
                   </div>
                   <div class="mode-switch">
-                    <button type="button" class="mode-btn ${state.viewMode === 'RANKED' ? 'active' : ''}" data-action="set-view" data-value="RANKED">相关度榜</button>
-                    <button type="button" class="mode-btn ${state.viewMode === 'GROUPED' ? 'active' : ''}" data-action="set-view" data-value="GROUPED">按板块</button>
+                    <button type="button" class="mode-btn ${state.viewMode === 'RANKED' ? 'active' : ''}" data-action="set-view" data-value="RANKED">${escapeHtml(ui.viewRanked)}</button>
+                    <button type="button" class="mode-btn ${state.viewMode === 'GROUPED' ? 'active' : ''}" data-action="set-view" data-value="GROUPED">${escapeHtml(ui.viewGrouped)}</button>
                   </div>
                 </div>
               </div>
@@ -1081,7 +1525,9 @@ document.addEventListener('click', (ev) => {
   if (!btn) return;
   const action = btn.getAttribute('data-action');
 
-  if (action === 'open-reader') {
+  if (action === 'set-lang') {
+    switchLanguage(btn.getAttribute('data-lang'));
+  } else if (action === 'open-reader') {
     ev.preventDefault();
     openInReader(btn.getAttribute('data-id'));
   } else if (action === 'close-reader') {
@@ -1095,6 +1541,9 @@ document.addEventListener('click', (ev) => {
     stepReaderArticle(1);
   } else if (action === 'set-reader-style') {
     state.readerStyleMode = btn.getAttribute('data-value') || 'ORIGIN';
+    renderApp();
+  } else if (action === 'set-reader-trans') {
+    state.readerTransMode = btn.getAttribute('data-value') || 'TRANS';
     renderApp();
   } else if (action === 'jump-toc') {
     jumpToShadowHeading(btn.getAttribute('data-sec'));
@@ -1137,7 +1586,6 @@ document.addEventListener('click', (ev) => {
   }
 });
 
-// 键盘快捷键支持：Esc 关闭抽屉，上下方向键或 J/K 快速切篇（输入框聚焦时不触发）
 document.addEventListener('keydown', (ev) => {
   if (!state.activeItemId) return;
   const tag = (ev.target?.tagName || '').toLowerCase();
@@ -1165,7 +1613,7 @@ async function bootstrap() {
   }
 
   try {
-    const app = new App({ name: '每日新知', version: '1.1.0' }, {}, { autoResize: false });
+    const app = new App({ name: '每日新知', version: '1.2.0' }, {}, { autoResize: false });
     mcpApp = app;
 
     app.ontoolinput = () => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""《每日新知》(Daily Brief Starter) — Antigravity MCP App 服务端（跨平台通用版）。"""
+"""《每日新知》(Daily Brief Starter) — Antigravity MCP App 服务端（跨平台通用四语版）。"""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,7 @@ sys.path.insert(0, str(PLUGIN_ROOT / "scripts"))
 
 import collect_and_build as engine  # noqa: E402
 import article_reader as reader  # noqa: E402
+import translator  # noqa: E402
 
 APP_URI = "ui://daily-brief/app.html"
 
@@ -38,6 +39,18 @@ APP_ONLY_META = {"ui": {"visibility": ["app"]}}
 def resolve_data_dir() -> Path:
     raw = os.environ.get("DAILY_BRIEF_DATA_DIR") or os.environ.get("PLUGIN_DATA")
     return Path(raw).expanduser().resolve() if raw else engine.DEFAULT_DATA_DIR
+
+
+def _get_or_update_lang(data_dir: Path, lang: str | None = None) -> str:
+    state_path = data_dir / "state.json"
+    state = engine.load_json(state_path, {"seen_ids": {}, "user_marks": {"read_ids": [], "saved_ids": []}})
+    if lang:
+        norm = translator.normalize_lang(lang)
+        if state.get("preferred_lang") != norm:
+            state["preferred_lang"] = norm
+            engine.save_json_atomic(state_path, state)
+        return norm
+    return translator.normalize_lang(state.get("preferred_lang") or "zh-CN")
 
 
 def list_archive(data_dir: Path) -> list[dict[str, Any]]:
@@ -66,7 +79,8 @@ def list_archive(data_dir: Path) -> list[dict[str, Any]]:
     return out
 
 
-def build_dashboard_payload(data_dir: Path, target_date: str | None = None) -> dict[str, Any]:
+def build_dashboard_payload(data_dir: Path, target_date: str | None = None, lang: str | None = None) -> dict[str, Any]:
+    active_lang = _get_or_update_lang(data_dir, lang)
     archive = list_archive(data_dir)
     chosen = target_date or (archive[0]["date"] if archive else None)
     edition = None
@@ -74,11 +88,13 @@ def build_dashboard_payload(data_dir: Path, target_date: str | None = None) -> d
         edition = engine.load_json(data_dir / "editions" / f"{chosen}.json", None)
         if isinstance(edition, dict):
             edition = engine.apply_editorial_overrides(edition, data_dir)
+            edition = translator.translate_edition_cached(edition, active_lang, data_dir)
     state = engine.load_json(data_dir / "state.json", {"user_marks": {"read_ids": [], "saved_ids": []}})
     marks = state.get("user_marks") or {}
     return {
         "archive": archive,
         "selected_date": chosen or engine.now_shanghai().strftime("%Y-%m-%d"),
+        "lang": active_lang,
         "edition": edition,
         "user_marks": {
             "read_ids": list(marks.get("read_ids") or []),
@@ -106,32 +122,32 @@ def serve_app_html() -> str:
     return html_path.read_text(encoding="utf-8") if html_path.exists() else "<!doctype html><html><body>Missing ui/app.html</body></html>"
 
 
-@mcp.tool(name="open_daily_brief", title="每日新知", description="打开《每日新知》全屏或右侧分屏内参工作台。", meta=PANE_META)
-def open_daily_brief(date: str | None = None) -> CallToolResult:
+@mcp.tool(name="open_daily_brief", title="每日新知", description="打开《每日新知》全屏或右侧分屏内参工作台（支持简中/繁中/日语/韩语四语切换）。", meta=PANE_META)
+def open_daily_brief(date: str | None = None, lang: str | None = None) -> CallToolResult:
     data_dir = resolve_data_dir()
-    payload = build_dashboard_payload(data_dir, target_date=date)
+    payload = build_dashboard_payload(data_dir, target_date=date, lang=lang)
     if payload.get("edition") is None:
         ed = engine.build_edition(data_dir=data_dir, target_date=date)
-        payload = build_dashboard_payload(data_dir, target_date=ed["date"])
+        payload = build_dashboard_payload(data_dir, target_date=ed["date"], lang=lang)
     ed = payload.get("edition") or {}
-    lines = [f"已打开《{ed.get('brand_title', '每日新知')}》第 {ed.get('issue_number', 1)} 期（{ed.get('date', '')} · 共 {ed.get('total_count', 0)} 篇）"]
+    lines = [f"已打开《{ed.get('brand_title', '每日新知')}》第 {ed.get('issue_number', 1)} 期（{ed.get('date', '')} · 共 {ed.get('total_count', 0)} 篇 · 语言 {payload.get('lang', 'zh-CN')}）"]
     for idx, it in enumerate((ed.get("items") or [])[:6], 1):
         lines.append(f"{idx}. [{it.get('relevance_tier', 'A')}·{it.get('relevance_score', 0)}] {it.get('title', '')}")
     return CallToolResult(content=[TextContent(type="text", text="\n".join(lines))], structuredContent=payload)
 
 
-@mcp.tool(name="app_get_dashboard", title="读取指定日期刊次", meta=APP_ONLY_META)
-def app_get_dashboard(date: str | None = None) -> CallToolResult:
-    payload = build_dashboard_payload(resolve_data_dir(), target_date=date)
+@mcp.tool(name="app_get_dashboard", title="读取指定日期与语种刊次", meta=APP_ONLY_META)
+def app_get_dashboard(date: str | None = None, lang: str | None = None) -> CallToolResult:
+    payload = build_dashboard_payload(resolve_data_dir(), target_date=date, lang=lang)
     return CallToolResult(content=[TextContent(type="text", text="ok")], structuredContent=payload)
 
 
 @mcp.tool(name="app_regenerate_edition", title="重新扫描生成本期", meta=APP_ONLY_META)
-def app_regenerate_edition(date: str | None = None) -> CallToolResult:
+def app_regenerate_edition(date: str | None = None, lang: str | None = None) -> CallToolResult:
     data_dir = resolve_data_dir()
     target = date if (date and re.match(r"^\d{4}-\d{2}-\d{2}$", date)) else None
     ed = engine.build_edition(data_dir=data_dir, target_date=target)
-    payload = build_dashboard_payload(data_dir, target_date=ed["date"])
+    payload = build_dashboard_payload(data_dir, target_date=ed["date"], lang=lang)
     return CallToolResult(content=[TextContent(type="text", text="ok")], structuredContent=payload)
 
 
@@ -171,9 +187,15 @@ def app_open_target(target_url: str) -> CallToolResult:
     return CallToolResult(content=[TextContent(type="text", text="ok")], structuredContent={"ok": True})
 
 
-@mcp.tool(name="app_read_article", title="客户端内直读正文", meta=APP_ONLY_META)
-def app_read_article(item_id: str, date: str | None = None, force_refresh: bool = False) -> CallToolResult:
+@mcp.tool(name="app_read_article", title="客户端内直读正文（支持四语互译与双语对照）", meta=APP_ONLY_META)
+def app_read_article(
+    item_id: str,
+    date: str | None = None,
+    force_refresh: bool = False,
+    lang: str | None = None,
+) -> CallToolResult:
     data_dir = resolve_data_dir()
+    active_lang = _get_or_update_lang(data_dir, lang)
     arch = list_archive(data_dir)
     chosen = date or (arch[0]["date"] if arch else engine.now_shanghai().strftime("%Y-%m-%d"))
     ed = engine.load_json(data_dir / "editions" / f"{chosen}.json", None)
@@ -181,6 +203,13 @@ def app_read_article(item_id: str, date: str | None = None, force_refresh: bool 
     if isinstance(ed, dict):
         ed = engine.apply_editorial_overrides(ed, data_dir)
         target_item = next((it for it in (ed.get("items") or []) if it.get("id") == item_id), None)
+    if target_item is None and (data_dir / "editions").exists():
+        for p in sorted((data_dir / "editions").glob("*.json"), reverse=True):
+            other = engine.load_json(p, None)
+            if isinstance(other, dict):
+                target_item = next((it for it in (other.get("items") or []) if it.get("id") == item_id), None)
+            if target_item is not None:
+                break
     if target_item is None:
         return CallToolResult(content=[TextContent(type="text", text="not found")], structuredContent={"ok": False}, isError=True)
     art = reader.read_article_for_item(target_item, data_dir=data_dir, force_refresh=force_refresh)
@@ -188,6 +217,8 @@ def app_read_article(item_id: str, date: str | None = None, force_refresh: bool 
     art["why_me"] = target_item.get("why_me") or ""
     art["relevance_tier"] = target_item.get("relevance_tier") or "A"
     art["relevance_score"] = target_item.get("relevance_score") or 75
+    art["source_badge"] = target_item.get("source_badge") or ""
+    art = translator.translate_article_cached(art, active_lang, data_dir)
     return CallToolResult(content=[TextContent(type="text", text="ok")], structuredContent=art)
 
 
