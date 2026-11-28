@@ -1882,8 +1882,8 @@ function renderSettingsDrawerHtml() {
   const tracks = Array.isArray(p?.tracks) ? p.tracks : [];
 
   return `
-    <div class="drawer-backdrop" data-action="backdrop-close">
-      <aside class="settings-drawer" onclick="event.stopPropagation()">
+    <div class="drawer-backdrop">
+      <aside class="settings-drawer">
         <div class="drawer-header">
           <h2>⚙ 偏好与信源可视化配置</h2>
           <button type="button" class="ghost-btn" data-action="close-settings">✕ 关闭</button>
@@ -2386,6 +2386,8 @@ function renderApp() {
 
   const prevMainStage = root.querySelector('.main-stage');
   const prevMainScroll = prevMainStage ? prevMainStage.scrollTop : 0;
+  const prevDrawerBody = root.querySelector('.drawer-body');
+  const prevDrawerScroll = prevDrawerBody ? prevDrawerBody.scrollTop : 0;
 
   const ed = state.edition;
   const counts = ed?.counts || {};
@@ -2575,6 +2577,10 @@ function renderApp() {
   if (nextMainStage && prevMainScroll > 0) {
     nextMainStage.scrollTop = prevMainScroll;
   }
+  const nextDrawerBody = root.querySelector('.drawer-body');
+  if (nextDrawerBody && prevDrawerScroll > 0) {
+    nextDrawerBody.scrollTop = prevDrawerScroll;
+  }
 
   if (hasReader && state.readerArticle && !state.readerLoading) {
     mountReaderShadowDom();
@@ -2584,6 +2590,11 @@ function renderApp() {
 }
 
 document.addEventListener('click', (ev) => {
+  if (ev.target && ev.target.classList && ev.target.classList.contains('drawer-backdrop')) {
+    state.settingsOpen = false;
+    renderApp();
+    return;
+  }
   const btn = ev.target.closest('[data-action]');
   if (!btn) return;
   const action = btn.getAttribute('data-action');
