@@ -65,6 +65,7 @@ _LATIN_WORD_RE = re.compile(r"[A-Za-z]{2,}")
 BATCH_SEP = "\n\n===9527===\n\n"
 BATCH_SPLIT_RE = re.compile(r"===\s*9527\s*===")
 MAX_BATCH_CHARS = 2400
+_MEM_SENTENCE_CACHE: dict[tuple[str, str, str], str] = {}
 
 UA_BROWSER = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -216,6 +217,10 @@ def translate_plain_list(texts: list[str], target_lang: str) -> list[str]:
             continue
         src_kind = _classify_source_lang(raw)
         sl = "zh-CN" if src_kind == "zh" else ("en" if src_kind == "en" else "auto")
+        mem_hit = _MEM_SENTENCE_CACHE.get((sl, tl, raw))
+        if mem_hit is not None:
+            results[idx] = mem_hit
+            continue
         key = (sl, raw)
         index_to_key[idx] = key
         if key not in unique_jobs:
@@ -254,7 +259,10 @@ def translate_plain_list(texts: list[str], target_lang: str) -> list[str]:
             trans_list = fut.result()
             for k, tr_raw in zip(c_keys, trans_list):
                 _, vault = unique_jobs[k]
-                resolved_map[k] = _restore_tokens(tr_raw, vault)
+                restored = _restore_tokens(tr_raw, vault)
+                resolved_map[k] = restored
+                if len(_MEM_SENTENCE_CACHE) < 8000:
+                    _MEM_SENTENCE_CACHE[(k[0], tl, k[1])] = restored
 
     for idx, key in index_to_key.items():
         if key in resolved_map and resolved_map[key]:
@@ -267,11 +275,12 @@ def translate_plain_list(texts: list[str], target_lang: str) -> list[str]:
 # HTML 正文双轨翻译器（保留原版内联样式、代码块、图片，同时生成译文版与双语对照版）
 # ---------------------------------------------------------------------------
 
-_LEAF_BLOCK_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "figcaption", "td", "th"}
+_LEAF_BLOCK_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "figcaption", "td", "th", "blockquote", "section", "div"}
 _SKIP_TRANSLATE_TAGS = {"pre", "svg", "script", "style"}
 _VOID_HTML_TAGS = {"br", "hr", "img", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
 _INLINE_CODE_RE = re.compile(r"<code\b[^>]*>[\s\S]*?</code>|<img\b[^>]*/?>", flags=re.I)
 _STRIP_TAGS_RE = re.compile(r"<[^>]+>")
+MAX_ARTICLE_TRANSLATE_BLOCKS = 120
 
 
 class _DomBlockCollector(HTMLParser):
@@ -363,6 +372,8 @@ def translate_article_html_pair(html_str: str, target_lang: str) -> tuple[str, s
                 plain_txt = unescape(_STRIP_TAGS_RE.sub("", tmp_html)).strip()
                 if needs_translation(plain_txt, tl):
                     leaf_spans.append((i, j, b_tag, plain_txt, code_slots))
+                    if len(leaf_spans) >= MAX_ARTICLE_TRANSLATE_BLOCKS:
+                        break
                     i = j + 1
                     continue
         i += 1
