@@ -171,6 +171,7 @@ def build_dashboard_payload(data_dir: Path, target_date: str | None = None, lang
             edition = engine.apply_editorial_overrides(edition, data_dir, dismissed_ids=dismissed_set)
             edition = translator.translate_edition_cached(edition, active_lang, data_dir)
             edition = _filter_dismissed_from_edition(edition, dismissed_set)
+            engine.ensure_edition_source_levels(edition)
     profile = engine.load_profile()
     return {
         "archive": archive,
@@ -220,7 +221,8 @@ def open_daily_brief(date: str | None = None, lang: str | None = None) -> CallTo
     ed = payload.get("edition") or {}
     lines = [f"已打开《{ed.get('brand_title', '每日新知')}》第 {ed.get('issue_number', 1)} 期（{ed.get('date', '')} · 共 {ed.get('total_count', 0)} 篇 · 语言 {payload.get('lang', 'zh-CN')}）"]
     for idx, it in enumerate((ed.get("items") or [])[:6], 1):
-        lines.append(f"{idx}. [{it.get('relevance_tier', 'A')}·{it.get('relevance_score', 0)}] {it.get('title', '')}")
+        sl_lbl = it.get("source_level_label") or it.get("source_level") or "L2·精编"
+        lines.append(f"{idx}. [{it.get('relevance_tier', 'A')}·{it.get('relevance_score', 0)} | {sl_lbl}] {it.get('title', '')}")
     return CallToolResult(content=[TextContent(type="text", text="\n".join(lines))], structuredContent=payload)
 
 
@@ -300,11 +302,13 @@ def app_save_to_obsidian(
     clean_angle = angle.strip()
     clean_note = note.strip()
     angle_prefix = f"[{clean_angle}] " if clean_angle else ""
+    engine.ensure_item_source_level(hit_item)
     title = str(hit_item.get("title") or "未命名选题").strip()
     tier = str(hit_item.get("relevance_tier") or "A")
     score = hit_item.get("relevance_score") or 75
     track = str(hit_item.get("track") or "")
     badge = str(hit_item.get("source_badge") or hit_item.get("source_group") or "")
+    src_lvl_lbl = str(hit_item.get("source_level_label") or hit_item.get("source_level") or "L2·精编")
     web_url = str(hit_item.get("web_url") or (hit_item.get("url") if not str(hit_item.get("url") or "").startswith("obsidian://") else "") or "")
     obs_item_url = str(hit_item.get("obsidian_url") or "")
 
@@ -318,7 +322,7 @@ def app_save_to_obsidian(
     entry_lines = [
         f"### - [ ] {angle_prefix}{title}",
         f"- **收录时间**：{hm_str}（刊次 {ed_date}） · **相关度**：{tier} · {score}（{track}）",
-        f"- **信息来源**：{badge}{links_str}",
+        f"- **信息来源**：`[{src_lvl_lbl}]` {badge}{links_str}",
         f"- **核心摘要**：{hit_item.get('summary') or ''}",
     ]
     if hit_item.get("why_me"):
@@ -444,6 +448,8 @@ def app_search_archive(query: str, lang: str | None = None, limit: int = 40) -> 
                         str(it.get("summary") or ""),
                         str(it.get("why_me") or ""),
                         str(it.get("source_badge") or ""),
+                        str(it.get("source_level") or ""),
+                        str(it.get("source_level_label") or ""),
                         str(it.get("author") or ""),
                         str(it.get("track") or ""),
                         " ".join(str(t) for t in (it.get("raw_tags") or [])),
@@ -561,7 +567,8 @@ def app_get_weekly_digest(lang: str | None = None, export_to_obsidian: bool = Fa
             tn = topic_notes.get(iid) or {}
             tag_str = f"[{tn.get('angle')}] " if tn.get("angle") else ("✦ 选题 " if iid in topic_set else "★ 收藏 ")
             url_s = str(it.get("web_url") or it.get("url") or "")
-            md_lines.append(f"- **{tag_str}{it['title']}**（{it['short_date']} · {it.get('source_badge')} · {it.get('relevance_tier')}·{it.get('relevance_score')}）")
+            sl_lbl = it.get("source_level_label") or it.get("source_level") or "L2·精编"
+            md_lines.append(f"- **{tag_str}{it['title']}**（{it['short_date']} · [{sl_lbl}] {it.get('source_badge')} · {it.get('relevance_tier')}·{it.get('relevance_score')}）")
             md_lines.append(f"  - 摘要：{it.get('summary')}")
             if tn.get("note"):
                 md_lines.append(f"  - 切入批注：{tn['note']}")
@@ -574,8 +581,9 @@ def app_get_weekly_digest(lang: str | None = None, export_to_obsidian: bool = Fa
 
     md_lines.extend(["", "## 二、近期 S 级高分看点 Top 榜", ""])
     for idx, it in enumerate([x for x in highlights_raw if x.get("id") not in topic_set][:10], 1):
+        sl_lbl = it.get("source_level_label") or it.get("source_level") or "L2·精编"
         md_lines.append(
-            f"{idx}. **[{it.get('relevance_tier')}·{it.get('relevance_score')}] {it['title']}**（{it['short_date']} · {it.get('source_badge')}）— {it.get('why_me') or it.get('summary')}"
+            f"{idx}. **[{it.get('relevance_tier')}·{it.get('relevance_score')} | {sl_lbl}] {it['title']}**（{it['short_date']} · {it.get('source_badge')}）— {it.get('why_me') or it.get('summary')}"
         )
     markdown_report = "\n".join(md_lines) + "\n"
 
@@ -715,6 +723,7 @@ def app_read_article(
     target_item, ed_date = _find_item_across_editions(data_dir, item_id, date)
     if target_item is None:
         return CallToolResult(content=[TextContent(type="text", text="not found")], structuredContent={"ok": False}, isError=True)
+    engine.ensure_item_source_level(target_item)
     art = reader.read_article_for_item(target_item, data_dir=data_dir, force_refresh=force_refresh)
     art["item_id"] = item_id
     art["edition_date"] = ed_date
@@ -722,6 +731,9 @@ def app_read_article(
     art["relevance_tier"] = target_item.get("relevance_tier") or "A"
     art["relevance_score"] = target_item.get("relevance_score") or 75
     art["source_badge"] = target_item.get("source_badge") or ""
+    art["source_level"] = target_item.get("source_level") or "L2"
+    art["source_level_label"] = target_item.get("source_level_label") or "L2·精编"
+    art["source_level_note"] = target_item.get("source_level_note") or ""
     art = translator.translate_article_cached(art, active_lang, data_dir)
     return CallToolResult(content=[TextContent(type="text", text="ok")], structuredContent=art)
 

@@ -1,8 +1,8 @@
 {
   "name": "daily-brief",
   "displayName": "每日新知",
-  "version": "1.2.0",
-  "description": "个人定制 AI 与行业实操内参：每日自动扫描本地 Obsidian 知识库、GitHub 热门开源与全网热讯，支持分屏直读（含 README）、四语双语对照、存选题回流 Obsidian、跨期全搜与可视化偏好设置。",
+  "version": "1.3.0",
+  "description": "个人定制 AI 与行业实操内参：每日自动扫描本地 Obsidian 知识库、GitHub 热门开源与全网热讯，支持 L1/L2/L3 三级信源分级、分屏直读（含 README）、四语双语对照、存选题回流 Obsidian、跨天自动同步与可视化设置。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "打开每日新知查看今日内参",

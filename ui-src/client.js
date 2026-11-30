@@ -19,6 +19,9 @@ const I18N = {
     topicInIssue: '✦ 本期选题池',
     weeklyNav: '📊 近7日盘点',
     archiveLabel: '往期归档',
+    syncArchiveBtn: '↻ 刷新',
+    syncArchiveBusy: '↻ 同步中',
+    syncArchiveTip: '读取本机最新已出刊记录并切到最新一期',
     archiveEmpty: '暂无归档记录',
     channelStatus: '信源通道状态',
     autoPublishAt: (t) => `每天 ${t} 自动出刊`,
@@ -122,6 +125,8 @@ const I18N = {
     toastWeeklyCopied: '周报 Markdown 已复制到剪贴板',
     toastWeeklyExported: '周报已归档至本地 Obsidian 目录',
     toastProfileSaved: '偏好配置已保存生效',
+    toastSyncedNewIssue: (n, d, cnt) => `已同步最新第 ${n} 期（${d} · 共 ${cnt} 篇）`,
+    toastSyncedUpToDate: (n, d) => `已同步至最新一期（#${n} · ${d}）`,
   },
   'zh-TW': {
     allSelected: '今日全部精選',
@@ -130,6 +135,9 @@ const I18N = {
     topicInIssue: '✦ 本期選題池',
     weeklyNav: '📊 近7日盤點',
     archiveLabel: '往期歸檔',
+    syncArchiveBtn: '↻ 重新整理',
+    syncArchiveBusy: '↻ 同步中',
+    syncArchiveTip: '讀取本機最新已出刊記錄並切到最新一期',
     archiveEmpty: '暫無歸檔記錄',
     channelStatus: '信源通道狀態',
     autoPublishAt: (t) => `每天 ${t} 自動出刊`,
@@ -233,6 +241,8 @@ const I18N = {
     toastWeeklyCopied: '週報 Markdown 已複製到剪貼簿',
     toastWeeklyExported: '週報已歸檔至本機 Obsidian 目錄',
     toastProfileSaved: '偏好設定已儲存生效',
+    toastSyncedNewIssue: (n, d, cnt) => `已同步最新第 ${n} 期（${d} · 共 ${cnt} 篇）`,
+    toastSyncedUpToDate: (n, d) => `已同步至最新一期（#${n} · ${d}）`,
   },
   ja: {
     allSelected: '本日の全厳選',
@@ -241,6 +251,9 @@ const I18N = {
     topicInIssue: '✦ ネタ帳登録済',
     weeklyNav: '📊 直近7日まとめ',
     archiveLabel: 'バックナンバー',
+    syncArchiveBtn: '↻ 更新',
+    syncArchiveBusy: '↻ 同期中',
+    syncArchiveTip: '最新の自動発行データを読み込む',
     archiveEmpty: 'アーカイブなし',
     channelStatus: 'ソース接続状況',
     autoPublishAt: (t) => `毎日 ${t} 自動発行`,
@@ -344,6 +357,8 @@ const I18N = {
     toastWeeklyCopied: '週報Markdownをコピーしました',
     toastWeeklyExported: 'Obsidianフォルダに週報を保存しました',
     toastProfileSaved: '設定を保存しました',
+    toastSyncedNewIssue: (n, d, cnt) => `最新 第 ${n} 号（${d} · 全 ${cnt} 本）を読み込みました`,
+    toastSyncedUpToDate: (n, d) => `最新号に同期済みです（#${n} · ${d}）`,
   },
   ko: {
     allSelected: '오늘의 전체 엄선',
@@ -352,6 +367,9 @@ const I18N = {
     topicInIssue: '✦ 글감 보관함',
     weeklyNav: '📊 최근 7일 요약',
     archiveLabel: '지난 호 아카이브',
+    syncArchiveBtn: '↻ 새로고침',
+    syncArchiveBusy: '↻ 동기화중',
+    syncArchiveTip: '최신 발행본 목록 불러오기',
     archiveEmpty: '아카이브 없음',
     channelStatus: '소스 연결 상태',
     autoPublishAt: (t) => `매일 ${t} 자동 발행`,
@@ -455,6 +473,8 @@ const I18N = {
     toastWeeklyCopied: '주간 리포트 Markdown이 복사되었습니다',
     toastWeeklyExported: 'Obsidian 폴더에 주간 리포트가 저장되었습니다',
     toastProfileSaved: '환경설정이 저장되었습니다',
+    toastSyncedNewIssue: (n, d, cnt) => `최신 제 ${n}호 (${d} · 총 ${cnt}편) 동기화 완료`,
+    toastSyncedUpToDate: (n, d) => `이미 최신 호입니다 (#${n} · ${d})`,
   },
 };
 
@@ -474,6 +494,7 @@ const state = {
 
   sourceFilter: 'ALL',  // 'ALL' | 'TIER_S' | 'SAVED' | 'TOPIC' | 'UNREAD' | 'WEEKLY' | <groupName>
   trackFilter: 'ALL',
+  levelFilter: 'ALL',   // 'ALL' | 'L1' | 'L2' | 'L3'
   viewMode: 'RANKED',
   searchQuery: '',
   globalSearch: false,
@@ -503,6 +524,7 @@ const state = {
 
   loading: true,
   regenerating: false,
+  syncingArchive: false,
   toastMsg: '',
   toastUndoable: false,
   theme: 'light',
@@ -525,8 +547,17 @@ let searchDebounceTimer = null;
 let readerReqSeq = 0;
 let langReqSeq = 0;
 let searchReqSeq = 0;
+let lastSilentSyncTs = 0;
 const articleMemCache = new Map();
 const editionMemCache = new Map();
+
+function getShanghaiTodayStr() {
+  try {
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
+  } catch (_) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
 
 const WEEKDAY_MAP = {
   '周一': { 'zh-CN': '周一', 'zh-TW': '週一', ja: '月曜', ko: '월요일' },
@@ -540,6 +571,42 @@ const WEEKDAY_MAP = {
 
 function localizeWeekday(wk) {
   return WEEKDAY_MAP[wk]?.[state.lang] || wk || '';
+}
+
+const SOURCE_LEVEL_I18N = {
+  'zh-CN': {
+    allShort: '全等级',
+    L1: ['L1·一手', 'L1 一手权威：厂商官方发布、开源仓库源码、学术论文或官方统计，数据可直接核验'],
+    L2: ['L2·精编', 'L2 专业二审：主流科技媒体报道、社群加精复盘或体系课程方法论，引用数据请注明作者口径'],
+    L3: ['L3·风向', 'L3 社区风向：社媒热议、风向标短帖、独立博客或待核传闻，成稿引用前请回溯核对一手出处'],
+  },
+  'zh-TW': {
+    allShort: '全等級',
+    L1: ['L1·一手', 'L1 一手權威：官方發佈、開源倉庫原始碼、學術論文或官方統計，可直接核驗'],
+    L2: ['L2·精編', 'L2 專業二審：主流媒體報導、社群加精複盤或體系方法論，引用數據請註明作者口徑'],
+    L3: ['L3·風向', 'L3 社群風向：社媒熱議、風向標短帖、部落格或待核傳聞，引用前建議核對一手出處'],
+  },
+  ja: {
+    allShort: '全レベル',
+    L1: ['L1·一次', 'L1 一次情報：公式発表・OSSリポジトリ・査読論文・政府統計（直接検証可能）'],
+    L2: ['L2·厳選', 'L2 専門メディア・厳選実践記・体系的知見（数値引用時は出典明記）'],
+    L3: ['L3·動向', 'L3 SNS話題・コミュニティ速報・個人ブログ（引用前に一次情報の確認を推奨）'],
+  },
+  ko: {
+    allShort: '전체등급',
+    L1: ['L1·1차', 'L1 1차 출처: 공식 발표·오픈소스 저장소·논문·공식 통계 (직접 검증 가능)'],
+    L2: ['L2·엄선', 'L2 전문 미디어 보도·엄선 실전 후기·체계적 방법론'],
+    L3: ['L3·동향', 'L3 SNS 화제·커뮤니티 속보·개인 블로그 (인용 전 원출처 확인 권장)'],
+  },
+};
+
+function resolveSourceLevelInfo(it) {
+  const raw = String(it?.source_level || '').toUpperCase();
+  const lvl = (raw === 'L1' || raw === 'L2' || raw === 'L3') ? raw : 'L2';
+  const pack = SOURCE_LEVEL_I18N[state.lang] || SOURCE_LEVEL_I18N['zh-CN'];
+  const [label, defaultTip] = pack[lvl] || pack.L2;
+  const tip = (state.lang === 'zh-CN' && it?.source_level_note) ? `${label}｜${it.source_level_note}` : defaultTip;
+  return { level: lvl, label, tip };
 }
 
 function t() {
@@ -811,14 +878,85 @@ async function switchLanguage(nextLang) {
   }
 }
 
+async function syncLatestFromDisk({ silent = false } = {}) {
+  if (!mcpApp || state.regenerating || state.syncingArchive) return;
+  if (silent) {
+    const nowMs = Date.now();
+    if (nowMs - lastSilentSyncTs < 25000) return;
+    lastSilentSyncTs = nowMs;
+  } else {
+    state.syncingArchive = true;
+    renderApp();
+  }
+
+  const prevSelected = state.selectedDate;
+  const prevTopArchive = state.archive?.[0]?.date || '';
+
+  try {
+    if (!silent) {
+      editionMemCache.clear();
+      articleMemCache.clear();
+    }
+    const data = await callServer('app_get_dashboard', { lang: state.lang });
+    state.syncingArchive = false;
+    if (!data) {
+      if (!silent) renderApp();
+      return;
+    }
+
+    const newTopDate = data?.archive?.[0]?.date || data?.selected_date || '';
+    if (silent) {
+      const hasNewerIssue = Boolean(newTopDate && prevTopArchive && newTopDate > prevTopArchive);
+      if (!hasNewerIssue) return;
+      editionMemCache.clear();
+      const wasOnPreviousTop = !prevSelected || prevSelected === prevTopArchive;
+      if (wasOnPreviousTop && !state.activeItemId && !state.settingsOpen && state.sourceFilter !== 'WEEKLY') {
+        applyPayload(data);
+        const ed = data.edition || {};
+        showToast(t().toastSyncedNewIssue(ed.issue_number || 1, (ed.date || newTopDate).slice(5), ed.total_count || 0));
+      } else if (Array.isArray(data.archive)) {
+        state.archive = data.archive;
+        renderApp();
+      }
+      return;
+    }
+
+    if (state.sourceFilter === 'WEEKLY') state.sourceFilter = 'ALL';
+    state.globalSearch = false;
+    state.activeItemId = null;
+    state.readerArticle = null;
+    applyPayload(data);
+
+    const ed = data.edition || {};
+    const shortD = (ed.date || newTopDate || '').slice(5);
+    if (newTopDate && newTopDate !== prevSelected) {
+      showToast(t().toastSyncedNewIssue(ed.issue_number || 1, shortD, ed.total_count || 0));
+    } else {
+      showToast(t().toastSyncedUpToDate(ed.issue_number || 1, shortD));
+    }
+  } catch (err) {
+    state.syncingArchive = false;
+    if (!silent) {
+      showToast(err?.message || 'Sync failed');
+      renderApp();
+    }
+  }
+}
+
 async function regenerateCurrent() {
   if (state.regenerating) return;
   state.regenerating = true;
   renderApp();
   showToast(t().toastRegenStart);
   try {
+    const todayStr = getShanghaiTodayStr();
+    const topArchDate = state.archive?.[0]?.date || '';
+    // 若面板跨天未关且当前停留在旧的榜首日期，点「重新生成」默认生成今天的新刊而非重扫昨天
+    const targetDate = (state.selectedDate && state.selectedDate === topArchDate && todayStr > topArchDate)
+      ? todayStr
+      : (state.selectedDate || undefined);
     const data = await callServer('app_regenerate_edition', {
-      date: state.selectedDate || undefined,
+      date: targetDate,
       lang: state.lang,
     });
     state.regenerating = false;
@@ -1476,9 +1614,10 @@ function jumpToShadowHeading(secId) {
 
 async function attachItemToChat(item) {
   if (!mcpApp || !state.canAttachContext) return;
+  const sl = resolveSourceLevelInfo(item);
   const md = [
     `【${state.edition?.brand_title || '每日新知'}】${item.title}`,
-    `- 来源：${item.source_badge}（${item.relevance_tier}·${item.relevance_score}）`,
+    `- 来源：[${sl.label}] ${item.source_badge}（${item.relevance_tier}·${item.relevance_score}）`,
     `- 摘要：${item.summary}`,
     `- ${t().whyLabel}：${item.why_me || ''}`,
     `- 链接：${item.url}`,
@@ -1543,8 +1682,12 @@ function getFilteredItems() {
     if (state.trackFilter !== 'ALL' && it.track !== state.trackFilter) {
       return false;
     }
+    if (state.levelFilter !== 'ALL' && resolveSourceLevelInfo(it).level !== state.levelFilter) {
+      return false;
+    }
     if (q && !state.globalSearch) {
-      const hay = `${it.title || ''} ${it.orig_title || ''} ${it.summary || ''} ${it.why_me || ''} ${it.source_badge || ''} ${it.author || ''}`.toLowerCase();
+      const sl = resolveSourceLevelInfo(it);
+      const hay = `${it.title || ''} ${it.orig_title || ''} ${it.summary || ''} ${it.why_me || ''} ${it.source_badge || ''} ${sl.level} ${sl.label} ${it.author || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1599,6 +1742,7 @@ function renderCardHtml(it, rankIndex) {
   const isComposing = state.composingTopicId === it.id && !state.composingInReader;
   const tier = it.relevance_tier || 'A';
   const score = it.relevance_score || 75;
+  const srcLvl = resolveSourceLevelInfo(it);
   const webUrl = it.web_url || (it.url && !it.url.startsWith('obsidian://') ? it.url : '');
   const domainLabel = extractDomainLabel(webUrl || it.url);
   const related = Array.isArray(it.related_sources) ? it.related_sources : [];
@@ -1610,6 +1754,9 @@ function renderCardHtml(it, rankIndex) {
         <div class="meta-left">
           <span class="tier-badge tier-${escapeHtml(tier.toLowerCase())}" title="${escapeHtml(ui.scoreTitle(score))}">
             ${escapeHtml(tier)} · ${score}
+          </span>
+          <span class="src-level-badge src-level-${escapeHtml(srcLvl.level.toLowerCase())}" title="${escapeHtml(srcLvl.tip)}">
+            ${escapeHtml(srcLvl.label)}
           </span>
           ${it.short_date ? `<span class="issue-date-pill">${escapeHtml(it.short_date)} #${it.issue_number || 1}</span>` : ''}
           <span class="source-pill">${escapeHtml(it.source_badge || it.source_group)}</span>
@@ -1687,11 +1834,14 @@ function renderCardHtml(it, rankIndex) {
         ${related.length > 0 ? `
           <div class="cluster-row">
             <span class="cluster-label">${escapeHtml(ui.clusterLabel)}</span>
-            ${related.map((r) => `
+            ${related.map((r) => {
+              const rsl = resolveSourceLevelInfo(r);
+              return `
               <button type="button" class="cluster-chip" data-action="open-link" data-url="${escapeHtml(r.url)}" data-id="${escapeHtml(it.id)}" title="${escapeHtml(r.title)}">
-                ↗ ${escapeHtml(r.source_badge)}
+                ↗ [${escapeHtml(rsl.level)}] ${escapeHtml(r.source_badge)}
               </button>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         ` : ''}
       </div>
@@ -2226,6 +2376,10 @@ function renderReaderPaneHtml(activeList) {
               <h1 class="reader-doc-title">${escapeHtml(dispTitle)}</h1>
               <div class="reader-doc-byline">
                 ${art.relevance_tier ? `<span class="tier-badge tier-${escapeHtml(art.relevance_tier.toLowerCase())}">${escapeHtml(art.relevance_tier)} · ${art.relevance_score || ''}</span>` : ''}
+                ${(() => {
+                  const rsl = resolveSourceLevelInfo(art);
+                  return `<span class="src-level-badge src-level-${escapeHtml(rsl.level.toLowerCase())}" title="${escapeHtml(rsl.tip)}">${escapeHtml(rsl.label)}</span>`;
+                })()}
                 ${art.author ? `<span>${escapeHtml(ui.authorLabel)}<strong>${escapeHtml(art.author)}</strong></span>` : ''}
                 ${art.published_at ? `<span>${escapeHtml(ui.pubLabel)}${escapeHtml(art.published_at)}</span>` : ''}
               </div>
@@ -2451,7 +2605,12 @@ function renderApp() {
           </button>
         </div>
 
-        <div class="rail-section-label">${escapeHtml(ui.archiveLabel)}</div>
+        <div class="rail-section-row">
+          <span class="rail-section-label">${escapeHtml(ui.archiveLabel)}</span>
+          <button type="button" class="rail-sync-btn ${state.syncingArchive ? 'is-busy' : ''}" data-action="sync-latest" title="${escapeHtml(ui.syncArchiveTip)}" ${state.syncingArchive ? 'disabled' : ''}>
+            ${escapeHtml(state.syncingArchive ? ui.syncArchiveBusy : ui.syncArchiveBtn)}
+          </button>
+        </div>
         <div class="archive-list">
           ${state.archive.length === 0 ? `<div class="archive-empty">${escapeHtml(ui.archiveEmpty)}</div>` : state.archive.map((row) => `
             <button type="button" class="archive-item ${!isWeekly && row.date === state.selectedDate ? 'active' : ''}" data-action="select-date" data-date="${escapeHtml(row.date)}">
@@ -2546,6 +2705,19 @@ function renderApp() {
                   </div>
 
                   <div class="right-controls">
+                    <div class="mode-switch" title="按三级信源质量筛选 (L1一手 / L2精编 / L3风向)">
+                      ${(() => {
+                        const pack = SOURCE_LEVEL_I18N[state.lang] || SOURCE_LEVEL_I18N['zh-CN'];
+                        return [
+                          ['ALL', pack.allShort, '显示全部等级信源'],
+                          ['L1', 'L1', pack.L1[1]],
+                          ['L2', 'L2', pack.L2[1]],
+                          ['L3', 'L3', pack.L3[1]],
+                        ].map(([lv, lbl, tip]) => `
+                          <button type="button" class="mode-btn ${state.levelFilter === lv ? 'active' : ''}" data-action="set-level" data-value="${lv}" title="${escapeHtml(tip)}">${escapeHtml(lbl)}</button>
+                        `).join('');
+                      })()}
+                    </div>
                     <div class="search-wrap">
                       <input id="search-input" type="search" placeholder="${escapeHtml(ui.searchPlaceholder)}" value="${escapeHtml(state.searchQuery)}" />
                       <button type="button" class="global-search-toggle ${state.globalSearch ? 'active' : ''}" data-action="toggle-global-search" title="跨所有往期归档全文检索">
@@ -2626,6 +2798,8 @@ document.addEventListener('click', (ev) => {
     openExternalOrObsidian(btn.getAttribute('data-url'), btn.getAttribute('data-id'));
   } else if (action === 'select-date') {
     selectEditionDate(btn.getAttribute('data-date'));
+  } else if (action === 'sync-latest') {
+    syncLatestFromDisk({ silent: false });
   } else if (action === 'regenerate') {
     regenerateCurrent();
   } else if (action === 'set-source') {
@@ -2656,12 +2830,16 @@ document.addEventListener('click', (ev) => {
   } else if (action === 'set-track') {
     state.trackFilter = btn.getAttribute('data-value') || 'ALL';
     renderApp();
+  } else if (action === 'set-level') {
+    state.levelFilter = btn.getAttribute('data-value') || 'ALL';
+    renderApp();
   } else if (action === 'set-view') {
     state.viewMode = btn.getAttribute('data-value') || 'RANKED';
     renderApp();
   } else if (action === 'reset-filters') {
     state.sourceFilter = 'ALL';
     state.trackFilter = 'ALL';
+    state.levelFilter = 'ALL';
     state.searchQuery = '';
     state.globalSearch = false;
     renderApp();
@@ -2819,6 +2997,15 @@ async function bootstrap() {
 
     const data = await callServer('app_get_dashboard', {});
     if (data) applyPayload(data);
+
+    // 面板常驻不关时：切回窗口焦点或每 60 秒静默检查本机是否刚生成了新一天刊次
+    window.addEventListener('focus', () => syncLatestFromDisk({ silent: true }));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncLatestFromDisk({ silent: true });
+    });
+    setInterval(() => {
+      if (document.visibilityState === 'visible') syncLatestFromDisk({ silent: true });
+    }, 60000);
   } catch (_) {
     state.loading = false;
     renderApp();

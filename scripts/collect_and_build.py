@@ -63,6 +63,151 @@ SIGNAL_STOPWORDS = {
     "方法论", "全网热讯", "精华帖", "风向标", "海外热榜",
 }
 
+SOURCE_LEVEL_META: dict[str, tuple[str, str]] = {
+    "L1": ("L1·一手", "一手权威信源：厂商官方发布、开源仓库源码、学术论文或官方统计数据，可直接核验"),
+    "L2": ("L2·精编", "专业二审信源：主流科技商业媒体报道、社群加精复盘或体系化课程方法论，引用数据请标明作者口径"),
+    "L3": ("L3·风向", "社区风向信源：社媒热议、风向标短帖、独立博客或待核传闻，成稿引用前请回溯核对一手出处"),
+}
+
+L1_EXACT_HOSTS = {
+    "github.com", "gist.github.com", "gitlab.com", "huggingface.co",
+    "arxiv.org", "nature.com", "science.org", "nber.org", "jamanetwork.com",
+    "openreview.net", "dl.acm.org", "ieee.org",
+    "openai.com", "platform.openai.com", "anthropic.com", "claude.ai", "code.claude.com",
+    "deepmind.google", "blog.google", "ai.google.dev", "cloud.google.com",
+    "ai.meta.com", "about.fb.com", "deepseek.com", "api-docs.deepseek.com",
+    "qwenlm.github.io", "mistral.ai", "x.ai", "docs.x.ai",
+    "microsoft.com", "blogs.microsoft.com", "developer.apple.com", "machinelearning.apple.com",
+    "developers.cloudflare.com", "blog.cloudflare.com", "modelcontextprotocol.io",
+    "vercel.com", "cursor.com", "docs.cursor.com",
+}
+L1_HOST_SUFFIXES = (
+    ".gov", ".gov.cn", ".edu", ".edu.cn", ".ac.uk", ".ac.jp",
+    ".googleblog.com", ".github.io",
+)
+L2_MEDIA_HOSTS = {
+    "jiqizhixin.com", "qbitai.com", "geekpark.net", "36kr.com", "latepost.com",
+    "huxiu.com", "tmtpost.com", "infoq.cn", "infoq.com", "sspai.com", "ifanr.com",
+    "venturebeat.com", "techcrunch.com", "theverge.com", "wired.com", "arstechnica.com",
+    "mittechnologyreview.com", "reuters.com", "bloomberg.com", "ft.com", "wsj.com",
+    "nytimes.com", "economist.com", "dataconomy.com", "semafor.com", "theinformation.com",
+    "zdnet.com", "cnbc.com", "fortune.com", "forbes.com", "mp.weixin.qq.com",
+}
+L3_SOCIAL_HOSTS = {
+    "x.com", "twitter.com", "news.ycombinator.com", "reddit.com", "v2ex.com",
+    "xiaohongshu.com", "weibo.com", "zhihu.com", "zhuanlan.zhihu.com",
+    "okjike.com", "m.okjike.com", "threads.net", "bsky.app", "linux.do",
+}
+HEARSAY_MARKERS = (
+    "据称", "网传", "传闻", "爆料", "小道消息", "未经证实", "未证实",
+    "没有披露平台", "未披露平台", "疑似泄露", "内部爆料",
+)
+
+
+def _extract_host(url: str) -> str:
+    if not url or url.startswith("obsidian://"):
+        return ""
+    try:
+        h = urllib.parse.urlsplit(url).hostname or ""
+        return h.lower().removeprefix("www.")
+    except Exception:
+        return ""
+
+
+def infer_source_level(item: dict[str, Any]) -> tuple[str, str, str]:
+    """根据显式标记、真实 URL 域名、渠道类型与文本传闻特征推断三级信源角标 (L1/L2/L3)。"""
+    explicit = str(item.get("source_level") or "").strip().upper()
+    if explicit in SOURCE_LEVEL_META:
+        lbl, desc = SOURCE_LEVEL_META[explicit]
+        return explicit, lbl, str(item.get("source_level_note") or desc)
+
+    iid = str(item.get("id") or "")
+    web_url = str(item.get("web_url") or item.get("url") or "").strip()
+    host = _extract_host(web_url)
+    badge = str(item.get("source_badge") or "")
+    hint = str(item.get("topic_hint") or "")
+    text_sample = f"{item.get('title') or ''} {item.get('summary') or ''}"
+
+    # 1. 官方一手域名 / 开源代码库 / 学术与政府权威域名 -> L1
+    if iid.startswith("gh:") or host in L1_EXACT_HOSTS or (host and host.endswith(L1_HOST_SUFFIXES)):
+        if host.endswith(".github.io") and host not in L1_EXACT_HOSTS and not any(
+            v in host for v in ("openai", "google", "anthropic", "qwen", "deepseek", "meta", "microsoft", "huggingface")
+        ):
+            pass
+        else:
+            lbl, desc = SOURCE_LEVEL_META["L1"]
+            return "L1", lbl, desc
+
+    # 2. 明显含有“据称/传闻/爆料/未披露平台”等待核表述的非官方条目 -> L3
+    if any(m in text_sample for m in HEARSAY_MARKERS):
+        lbl, desc = SOURCE_LEVEL_META["L3"]
+        return "L3", lbl, "含待核转述或未披露关键证据，成稿引用前请二次核实一手出处"
+
+    # 3. 社媒平台、讨论串、风向标碎片帖 -> L3
+    if host in L3_SOCIAL_HOSTS or any( host.endswith("." + s) for s in L3_SOCIAL_HOSTS if host ):
+        lbl, desc = SOURCE_LEVEL_META["L3"]
+        return "L3", lbl, desc
+
+    if item.get("local_path") or iid.startswith(("obs:", "scys:", "getnote:")):
+        if "风向标" in badge or "风向标" in hint:
+            lbl, desc = SOURCE_LEVEL_META["L3"]
+            return "L3", lbl, "社区风向标短帖，适合捕捉早苗头，引用经营数字前请核实"
+        lbl, desc = SOURCE_LEVEL_META["L2"]
+        return "L2", lbl, "本地知识库加精复盘或结构化方法论笔记，引用数据请注明作者口径"
+
+    if iid.startswith("ima"):
+        lbl, desc = SOURCE_LEVEL_META["L2"]
+        return "L2", lbl, desc
+
+    # 4. 主流专业科技/商业媒体与配置内高优 RSS -> L2
+    if host in L2_MEDIA_HOSTS or any(host.endswith("." + m) for m in L2_MEDIA_HOSTS if host):
+        lbl, desc = SOURCE_LEVEL_META["L2"]
+        return "L2", lbl, desc
+
+    if iid.startswith("web:") and not iid.startswith(("web:hn:", "web:signal:")):
+        # 来自 profile.json 明确订阅的官方/头部 RSS
+        if any(k in badge.lower() for k in ("openai", "deepmind", "hugging face", "claude", "anthropic", "官方", "releases")):
+            lbl, desc = SOURCE_LEVEL_META["L1"]
+            return "L1", lbl, desc
+        lbl, desc = SOURCE_LEVEL_META["L2"]
+        return "L2", lbl, desc
+
+    # 5. 其余个人博客、聚合站、HN讨论或未识别外链 -> 默认归入 L3 风向（严格遵循三级数据质量标识法）
+    lbl, desc = SOURCE_LEVEL_META["L3"]
+    return "L3", lbl, desc
+
+
+def ensure_item_source_level(item: dict[str, Any], force_recompute: bool = False) -> dict[str, Any]:
+    if not isinstance(item, dict):
+        return item
+    cur = str(item.get("source_level") or "").strip().upper()
+    if force_recompute or cur not in SOURCE_LEVEL_META or not item.get("source_level_label"):
+        if force_recompute:
+            item.pop("source_level", None)
+        lvl, lbl, note = infer_source_level(item)
+        item["source_level"] = lvl
+        item["source_level_label"] = lbl
+        item["source_level_note"] = note
+    for rel in item.get("related_sources") or []:
+        if isinstance(rel, dict) and rel.get("source_level") not in SOURCE_LEVEL_META:
+            rlvl, rlbl, _ = infer_source_level(rel)
+            rel["source_level"] = rlvl
+            rel["source_level_label"] = rlbl
+    return item
+
+
+def ensure_edition_source_levels(edition: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(edition, dict):
+        return edition
+    level_counts = {"L1": 0, "L2": 0, "L3": 0}
+    for it in edition.get("items") or []:
+        ensure_item_source_level(it)
+        lvl = str(it.get("source_level") or "L2")
+        if lvl in level_counts:
+            level_counts[lvl] += 1
+    edition["source_level_counts"] = level_counts
+    return edition
+
 
 def now_shanghai() -> datetime:
     return datetime.now(SHANGHAI_TZ)
@@ -1163,6 +1308,8 @@ def collect_web_and_signals(
                     "read_minutes": int(raw.get("read_minutes") or 4),
                     "raw_tags": raw.get("tags") if isinstance(raw.get("tags"), list) else [],
                     "manual_score": raw.get("relevance_score"),
+                    "source_level": str(raw.get("source_level") or "").strip().upper() or None,
+                    "source_level_note": str(raw.get("source_level_note") or "").strip() or None,
                 }
             )
 
@@ -1434,6 +1581,7 @@ def score_item(
     item["track"] = item.get("track") or best_track
     if not item.get("why_me"):
         item["why_me"] = best_why
+    ensure_item_source_level(item)
     return item
 
 
@@ -1457,10 +1605,17 @@ def cluster_and_dedupe(items: list[dict[str, Any]], promo_words: list[str]) -> l
         combined = f"{it.get('title', '')} {it.get('summary', '')[:80]}"
         if any(w in combined for w in promo_words):
             continue
+        ensure_item_source_level(it)
         norm_url = re.sub(r"[?#].*$", "", str(it.get("url") or "")).rstrip("/")
         if norm_url and norm_url in by_url and not norm_url.startswith("obsidian://"):
             by_url[norm_url].setdefault("related_sources", []).append(
-                {"source_badge": it["source_badge"], "title": it["title"], "url": it.get("obsidian_url") or it["url"]}
+                {
+                    "source_badge": it["source_badge"],
+                    "source_level": it.get("source_level", "L2"),
+                    "source_level_label": it.get("source_level_label", "L2·精编"),
+                    "title": it["title"],
+                    "url": it.get("obsidian_url") or it["url"],
+                }
             )
             continue
         if norm_url:
@@ -1478,7 +1633,13 @@ def cluster_and_dedupe(items: list[dict[str, Any]], promo_words: list[str]) -> l
                 union = max(1, min(len(toks), len(c_toks)))
                 if len(en_inter) >= 2 or (len(inter) >= 4 and (len(inter) / union) >= 0.55):
                     leader.setdefault("related_sources", []).append(
-                        {"source_badge": it["source_badge"], "title": it["title"], "url": it.get("obsidian_url") or it["url"]}
+                        {
+                            "source_badge": it["source_badge"],
+                            "source_level": it.get("source_level", "L2"),
+                            "source_level_label": it.get("source_level_label", "L2·精编"),
+                            "title": it["title"],
+                            "url": it.get("obsidian_url") or it["url"],
+                        }
                     )
                     leader["relevance_score"] = min(99, leader["relevance_score"] + 2)
                     if leader["relevance_score"] >= 86:
@@ -1509,6 +1670,13 @@ def apply_editorial_overrides(edition: dict[str, Any], data_dir: Path, dismissed
                 for field in ("title", "summary", "why_me", "track", "relevance_tier"):
                     if patch.get(field):
                         it[field] = clean_prose(str(patch[field])) if field in ("title", "summary", "why_me") else patch[field]
+                if patch.get("source_level"):
+                    sl = str(patch["source_level"]).strip().upper()
+                    if sl in SOURCE_LEVEL_META:
+                        lbl, desc = SOURCE_LEVEL_META[sl]
+                        it["source_level"] = sl
+                        it["source_level_label"] = lbl
+                        it["source_level_note"] = str(patch.get("source_level_note") or desc)
                 if isinstance(patch.get("relevance_score"), (int, float)):
                     it["relevance_score"] = int(patch["relevance_score"])
                     it["relevance_tier"] = "S" if it["relevance_score"] >= 86 else ("A" if it["relevance_score"] >= 74 else "B")
@@ -1522,6 +1690,7 @@ def apply_editorial_overrides(edition: dict[str, Any], data_dir: Path, dismissed
             edition["total_minutes"] = sum(int(x.get("read_minutes") or 4) for x in kept)
             old_counts = edition.get("counts") or {}
             edition["counts"] = {k: sum(1 for x in kept if x.get("source_group") == k) for k in old_counts}
+    ensure_edition_source_levels(edition)
     return edition
 
 
